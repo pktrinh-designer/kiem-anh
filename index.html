@@ -433,6 +433,7 @@ function controls(d){
 function resolveAttack(){
  let s=state,m=s.frames||motion[s.id];if(p.book)specialSwing(s,m)
  if(m&&s.age>=m[0]&&s.age<m[0]+m[1]){
+if(!s.hitProps13){s.hitProps13=true;break13(p.x+(s.spin?0:p.f*m[3]/2),s.spin?m[3]:m[3]/2,p.y-14,19)}
   for(let e of enemies){
    let x=(e.x-p.x)*p.f,y=e.y-p.y
    if(e.hp<=0||e.b&&!ready()||s.contacts.includes(e)||x< (s.spin?-m[3]:-12)||x>m[3]+(e.b?12:0))continue
@@ -494,7 +495,7 @@ if(guildOpen){if(k==='Digit6'||k==='Escape'||k==='KeyP')toggleGuild();return}
   if(mode==='panel'&&['KeyG','KeyY','KeyO'].includes(k))return
  }
 if(sagaInput(k))return
- if(mode==='guide'){if(k==='ArrowRight'||k==='ArrowLeft'){page12=!page12;return}if(['KeyT','Escape','Enter'].includes(k)){mode=guideFrom;keys={}}return}
+ if(mode==='guide'){if(k==='ArrowRight'||k==='ArrowLeft'){page12=(Number(page12)+(k==='ArrowRight'?1:2))%3;return}if(['KeyT','Escape','Enter'].includes(k)){mode=guideFrom;keys={}}return}
  if(k==='KeyT'&&['play','pause','talk'].includes(mode)){page12=false;guideFrom=mode;mode='guide';keys={};input=[];return}
 if(k==='KeyM'){mute=!mute;if(!mute&&!quiet)quiet=.75;adjust();return}
 if(k==='KeyF'){if(document.fullscreenElement)document.exitFullscreen();else screenEl.requestFullscreen().catch(()=>{});return}
@@ -821,6 +822,7 @@ for(let s of shots){glow(s.x,s.y,18,s.friend?aqua:rose);
 if(s.warning>0){arc(s.x,s.y,5+18*s.warning,0,PI*2,1,gold);rect(s.x,s.y,Math.sign(s.v)*30,1,'#ff995288');continue}if(s.friend)arc(s.x,s.y,15,s.v<0?2:-1,s.v<0?4:1,4,aqua);else dot(s.x,s.y,5,rose)}
 if(p.book){worldPaint(cx);
  if(enemies[7])duelWindow(enemies[7]);ascensionArt(cx);artDraw();styleDraw();guildDraw()}
+draw13(cx)
 vista12(cx)
 hero(p.x,p.y,p.f);impactEffects()
 for(let a of fx)if(!a.str)rect(a.x,a.y,2,2,a.col)}
@@ -883,7 +885,7 @@ function hotbar(){
 }
 function guide(){
  box(40,25,432,238,'#0c132bfc',gold)
- txt(page12?'Liên chiêu':'Võ học',65,52,18,gold,'left','Segoe UI')
+ txt(page12===2?'Địa hình':page12?'Liên chiêu':'Võ học',65,52,18,gold,'left','Segoe UI')
  txt('←  →   Đổi trang        T  /  ESC     Quay lại',445,51,7,cream,'right')
  let rows=[
  ['J  •  L','Chém nhẹ / bổ nặng. J → J → L phá thủ.'],
@@ -896,9 +898,9 @@ function guide(){
  ['X  •  C','Lướt xuyên mục tiêu. Địa chấn đánh quanh thân.'],
  ['V  •  B','Thiên kiếm đánh 3 lần. Nguyệt thực kéo địch vào tâm.']
  ]
- if(page12)rows=links12.map(([key,name,fx])=>[key.split('').join(' → '),name+'   ·   '+fx])
+ if(page12===2)rows=guide13;else if(page12)rows=links12.map(([key,name,fx])=>[key.split('').join(' → '),name+'   ·   '+fx])
 rows.forEach(([k,a],i)=>{let y=79+i*16.7;txt(k,66,y,7.6,aqua);txt(a,144,y,7.6)})
- txt(page12?'Nối trong 1,35 giây mỗi bước. Nhận sát thương sẽ đứt chuỗi.':'Nhấn → để xem 9 liên chiêu. Đánh trúng để hồi năng lượng.',65,242,7,gold)
+ txt(page12===2?'Tìm xưởng gần cột cờ thứ hai từ phía tây.':page12?'Nối trong 1,35 giây mỗi bước. Nhận sát thương sẽ đứt chuỗi.':'Nhấn → để xem liên chiêu và cách tận dụng địa hình.',65,242,7,gold)
 }
 function cinema(){
  let extra=state.id==='art'&&state.art>=63,ult=extra||['V','B'].includes(state.id)
@@ -928,6 +930,7 @@ if(!p.book&&p.x>1360&&!ready())txt('Chưa xong nhiệm vụ  ←',1499-cx,133,7,
 
 ui.restore();hotbar();ui.save();if(p.x-cx<105)ui.translate(0,-49);heroBadge();styleMeter();ui.restore();bossTell()
 alert12();detail12()
+hint13()
 if(timer>0){let big=notice.length>51;box(big?75:137,65,big?362:238,18);txt(notice,256,74,notice.length>65?6.3:7.5,gold,'center')}
 if(p.counter>0)txt('J    PHẢN ĐÒN',256,92,9,gold,'center')
 }
@@ -1074,6 +1077,7 @@ function artTick(d){
   let col=forms[w.i].col
   if(w.type==='follow'){w.x=p.x;w.y=p.y-14}
   burst(w.x,w.y,col,9)
+break13(w.x,w.r,w.y,w.h)
   if(w.type==='wall'||w.type==='purge')shots=shots.filter(s=>s.friend||abs(s.x-w.x)>w.r)
   for(let e of enemies){
    if(e.hp<=0||e.b&&!ready()||abs(e.x-w.x)>w.r+(e.b?12:6)||abs(e.y-14-w.y)>w.h+(e.b?26:12))continue
@@ -1311,6 +1315,7 @@ a.history.push([a.ch,s,objective()]);a.step++;a.progress=0;a.escort=0;p.coins+=6
  ripple(p.x,p.y-15,gold);sound(484,.28,.05,'sine',958);writeBook()
 }
 function interact(){
+if(settle13())return
 if(!arena&&p.book&&acceptRival9())return;
 if(!arena&&p.book&&guestTalk11(p.book))return;
  if(!arena&&!p.book.trial&&!p.book.caseFile&&!p.book.voyage){let a=p.book;if(a.step===3&&abs(p.x-780)<45&&!a.deeds?.[a.ch]){startDrama(false);return}if(a.step===8&&p.x>1714&&!a.aftermath?.[a.ch]){startDrama(true);return}}if(p.book.voyage){passageKey();return}if(p.book.guild?.excursion){missionKey();return}if(p.book.caseFile){fieldInteract();return}
@@ -1343,6 +1348,7 @@ function bonus(i){
  a.side[key]=true;p.coins+=21;a.shards++;learn(offer(3));tell('Việc phụ hoàn thành • +21 vàng, +1 tinh thạch');writeBook()
 }
 function regionTick(d){if(arena){endlessTick(d);return}
+zone13(d)
  roomTick(d);if(mode!=='play')return;if(guild().excursion){updateHazards(d);return}
  let data=p.book
  if(!data.trial){data.playSeconds=(data.playSeconds||0)+d}
@@ -1369,7 +1375,7 @@ function regionTick(d){if(arena){endlessTick(d);return}
  if(i===2&&enemies[2].hp<=0||i===5&&enemies[5].hp<=0)finish()
  if(i===7&&!a.announced&&p.x>1450){a.announced=true;confront11(a,b)}
  if(i===7&&enemies[7].hp<=0){
-  finish();scene(b[0],b[13],'KHÉP LẠI    /    '+(a.ch+1),()=>tell('E tại cổng phía đông   •   Y bản đồ'))
+  finish();scene(b[0],b[13],'KHÉP LẠI    /    '+(a.ch+1),()=>tell('← Xưởng bên cột cờ thứ hai    •    Cổng hồi kết E →'))
  }
  if(a.step===8&&p.kills===0)return;if(p.gem>=3)bonus(0)
  if(items[3].got)bonus(1)
@@ -1567,7 +1573,7 @@ function sagaInput(k){
   else if(panel==='ending'){
    if(!row){back();return true}
    delete a.prelude11;delete a.sea11;
-delete a.land12;delete a.pardons;delete a.mercyWard;delete a.roadNotes;delete a.trail9;delete a.field8;delete a.inscription;a.runClock={};a.deeds={};a.aftermath={};a.minutes=[0,0,0,0];a.talks={};a.logs={};a.jobs={};a.memorials=[];a.ch=0;a.step=0;a.cases={};a.playSeconds=0;a.loop++;a.announced=false;a.cleared=[];a.complete=false;a.side={};a.visited=[];loadRegion(a);return true
+delete a.villages13;delete a.land12;delete a.pardons;delete a.mercyWard;delete a.roadNotes;delete a.trail9;delete a.field8;delete a.inscription;a.runClock={};a.deeds={};a.aftermath={};a.minutes=[0,0,0,0];a.talks={};a.logs={};a.jobs={};a.memorials=[];a.ch=0;a.step=0;a.cases={};a.playSeconds=0;a.loop++;a.announced=false;a.cleared=[];a.complete=false;a.side={};a.visited=[];loadRegion(a);return true
   }else if(panel==='options'){
    if(row===0)a.diff=(a.diff+dir+3)%3
    if(row===1){quiet=(round(quiet*4)+dir+5)%5/4;adjust();prefs()}
@@ -1716,6 +1722,7 @@ rivalHud9();
  txt((a.ch+1)+'    /    '+b[0].toUpperCase()+'    ·    '+min(11,routeStage(a)+1)+'/11',337,17,6.6,gold)
  txt(objective()+'    '+(abs(dist)<35?'◆':dist>0?'→ '+dist:'← '+abs(dist)),337,29,7)
  bar(338,41,158,1,1,'#59778e')
+if(shore11()&&a.step===8&&!village13().built)txt('★',338+674*158/L,41,8,gold,'center')
  for(let e of enemies)if(e.hp>0&&!lockedEnemy(e))bar(338+e.x*158/L,39,2,4,1,rose)
  bar(338+x*158/L,37,2,8,1,gold);bar(338+p.x*158/L,37,3,8,1,aqua)
  txt('U  Trang bị     Z  Võ học     G  Sổ     Y  Bản đồ     O  Cài đặt',337,52,5.6,cream)
@@ -7117,6 +7124,124 @@ function detail12(){
  box(195,215,122,14)
  txt(prefix.split('').join(' › ')+'    →    '+next.join('  /  '),256,222,7.2,aqua,'center')
 }
+
+;
+const sites13=[318,471,951,1163,1523],hues13=['#65e3fa','#ff9259','#dca4ff']
+function village13(){
+ let a=p.book
+ a.villages13??={}
+ return a.villages13[a.ch]??={broken:0,patches:[],built:false}
+}
+function kind13(i){return (p.book.ch+i)%3}
+function break13(x,r,y,h){
+ if(!shore11()||abs(y-Y+12)>h+12)return
+ let v=village13()
+ for(let i=0;i<sites13.length;i++){
+  let pos=sites13[i]
+  if(v.broken&(1<<i)||abs(x-pos)>r+9)continue
+  v.broken|=1<<i
+  let k=kind13(i),col=hues13[k]
+  v.patches.push({pos,k,left:5,delay:0})
+  burst(pos,Y-10,col,16);ripple(pos,Y-10,col,59);cue('impact',pos,2)
+  number(pos,Y-47,['VŨNG NƯỚC','LỬA LAN','MẠCH ĐÁ'][k],col)
+ }
+}
+function zone13(d){
+ if(!shore11())return
+ let a=p.book,v=village13()
+ for(let j=v.patches.length-1;j>=0;j--){
+  let z=v.patches[j]
+  z.left-=d;z.delay-=d
+  if(z.left<=0){v.patches.splice(j,1);continue}
+  if(z.delay>0)continue
+  z.delay=.32
+  for(let e of enemies){
+   if(e.hp<=0||lockedEnemy(e)||e.y<Y-23||abs(e.x-z.pos)>62)continue
+   if(z.k===0){e.wet=3;if(e.burn>0){e.burn=0;e.vulnerable=2;ripple(e.x,Y-14,cream,24);number(e.x,Y-36,'HƠI NƯỚC',cream)}}
+   if(z.k===1){if(e.wet>0){e.vulnerable=1.5;e.wet=0}else e.burn=max(e.burn||0,1.5)}
+   if(z.k===2){e.defend=e.barrier=0;e.root=max(e.root||0,.48);if(!z.quake&&!e.b){e.fall=-164;e.kb=90*(Math.sign(e.x-z.pos)||p.f)}}
+  }
+  z.quake=true
+ }
+}
+function settle13(){
+ if(!shore11()||p.book.step!==8||abs(p.x-674)>33||p.y<Y-30)return false
+ let a=p.book,v=village13()
+ if(v.built){tell('Xưởng đã mở · '+chapters[a.ch][0]+' gửi lời cảm ơn');return true}
+ if(!v.broken){tell('Dùng J hoặc L phá một bình để thu vật liệu');return true}
+ v.built=true
+ let pick=a.ch%3
+ if(pick===0){p.max+=5;p.hp=min(p.max,p.hp+5)}
+ if(pick===1){a.shards+=2}
+ if(pick===2){a.points++}
+ cue('victory');burst(674,Y-40,gold,20);tell('Dựng xưởng thành công · '+prize13());writeBook()
+ return true
+}
+function prize13(){return ['+5 máu tối đa','+2 tinh thạch','+1 điểm kỹ năng'][p.book.ch%3]}
+function draw13(cx){
+ if(!shore11())return
+ let v=village13(),a=p.book
+ for(let i=0;i<sites13.length;i++){
+  let x=sites13[i],k=kind13(i),col=hues13[k]
+  if(abs(cx+256-x)>275)continue
+  if(v.broken&(1<<i)){
+   if(!v.built)for(let j=-1;j<2;j++)rect(x+j*7,Y-3-j,4,3,col)
+   continue
+  }
+  shadow(x,Y,13);glow(x,Y-12,20,col+'55')
+  poly(ink,x-6,Y,x-11,Y-12,x-6,Y-19,x+6,Y-19,x+11,Y-12,x+6,Y)
+  rect(x-7,Y-21,14,4,ink);rect(x-5,Y-19,10,2,col)
+  rect(x-8,Y-14,16,9,'#77423c');rect(x-6,Y-6,12,4,'#50313e')
+  rect(x-8,Y-13,16,2,col);rect(x-6,Y-6,12,1,col)
+  if(k===0)dot(x,Y-10,3,col)
+  if(k===1)poly(col,x-3,Y-7,x+1,Y-16,x+4,Y-7)
+  if(k===2)star(x,Y-10,4,col)
+ }
+ for(let z of v.patches){
+  let col=hues13[z.k],x=z.pos
+  c.save();c.globalAlpha=min(1,z.left)
+  rect(x-62,Y-2,124,3,col)
+  for(let j=0;j<16;j++){
+   let u=x-60+j*8,h=4+round(3*sin(t*7+j*5))
+   if(!z.k)rect(u,Y-h,6,1,cream)
+   else poly(col,u-4,Y,u,Y-(z.k===1?2*h+3:8+j%4),u+3,Y)
+  }
+  c.restore()
+ }
+ if(a.step!==8||abs(cx-418)>314)return
+ let x=674
+ rect(x-30,Y-21,60,21,ink);rect(x-28,Y-18,56,14,'#754634')
+ for(let j of [-1,1])rect(x+j*25,Y-(v.built?59:34),4,v.built?59:34,ink)
+ if(v.built){
+  poly(ink,x-41,Y-53,x-25,Y-69,x+25,Y-69,x+41,Y-53)
+  for(let j=-3;j<=3;j++)rect(x+j*10-5,Y-55,10,6,j%2?'#39888a':gold)
+  let night=cos(a.time*.035)<-.5
+  if(!night)hero(x+sin(a.time*2)*13,Y-17,p.x<x?-1:1,.74,true)
+  for(let u of [-20,20]){glow(x+u,Y-38,night?30:13,'#ffbd5788');rect(x+u-3,Y-45,6,12,gold)}
+ }else star(x,Y-42+sin(t*3)*3,5,gold)
+}
+function hint13(){
+ if(!shore11()||mode!=='play'||p.y<Y-30)return
+ let v=village13()
+ if(p.book.step===8&&abs(p.x-674)<=33){
+  let text=v.built?'Xưởng đã hoạt động':v.broken?'E   Dựng xưởng   ·   '+prize13():'Phá một bình để lấy vật liệu'
+  box(155,132,202,16);txt(text,256,140,7,gold,'center')
+ }else if(!v.broken&&p.book.step<8){
+  let i=sites13.findIndex(x=>abs(x-p.x)<48)
+  if(i>=0)txt('J  /  L    '+['Bình nước','Bình lửa','Bình đá'][kind13(i)],256,134,7,cream,'center')
+ }
+}
+const guide13=[
+ ['J  /  L','Phá bình bằng kiếm hoặc đánh trúng bằng võ kỹ.'],
+ ['Bình xanh','Làm ướt địch. Sét truyền sang kẻ đứng gần.'],
+ ['Bình cam','Đốt địch khô. Gió lan lửa sang mục tiêu kế bên.'],
+ ['Hơi nước','Nước gặp lửa khiến địch dễ bị thương hơn.'],
+ ['Bình tím','Gỡ khiên, giữ chân và hất tung lính thường.'],
+ ['Địa hình','Hiệu ứng trên mặt đất kéo dài 5 giây.'],
+ ['Vật liệu','Mảnh bình được thu ngay tại vùng đã phá.'],
+ ['Tái thiết','Sau khi hạ trùm, trở về quầy có sao gần cột cờ thứ hai.'],
+ ['E','Dùng mảnh bình dựng xưởng và nhận thưởng một lần.']
+]
 
 ;
 init(0);requestAnimationFrame(loop)
