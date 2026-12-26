@@ -1,5 +1,16 @@
 # Kiếm Ảnh
 
+## Đường thư và Hải đăng thất lạc
+
+- Mở **Cốt truyện → Thư** hoặc nhấn **Shift + G** khi đang trên đường chính. Chọn **Việc ở bến** để theo dõi một trong sáu hoạt động ở vùng hiện tại. Mở **Thư đã gửi** để đọc kết quả ở 15 bến.
+- Nhận thư, đến đèn lồng vàng và mở **Thư**. Mỗi bến có một câu đố riêng. Dùng **Lùi**, **Làm lại** hoặc **Gợi ý** khi cần. Game lưu nước đi để bạn có thể rời đi rồi quay lại.
+- Chọn lời hồi âm để giúp Hội đò hoặc Văn Khố. Trạm của Hội đò hồi 12 máu, trạm Văn Khố hồi 20 năng lượng. Mỗi lần tiếp tế cách nhau 42 giây. Hồi âm cũng tăng 3 gắn bó với người đưa thư. Mỗi 5 lá thư nhận thêm 2 điểm và 2 tinh thạch. Đủ 15 lá mở Thăng thiên và Ấn đường về giúp tích hợp kích nhanh hơn 35%.
+- Sau 3 lá, vào **Võ đài → Hải đăng thất lạc**. Tầng một chém theo mũi tên trên chong chóng và hạ lính canh. Tầng hai giữ S khi đèn quét, đến cuối hành lang rồi nhấn E lấy thư. Tầng ba dùng L bổ vào lò khi Kẻ đốt thư châm lửa. Thắng trận mở Ấn hồi âm, giúp đỡ chuẩn giảm 1,4 giây cho chiêu đang hồi lâu nhất.
+- Trên đường chính, nhấn **6** để chọn linh thú rồi nhận nhiệm vụ của nó. Chim lửa mở Phượng đăng, Cá mây mở Vũ long, Hồ ly mở Bạch hồ. Bấm **5** khi đầy khí, rồi dùng **1–3**. Trong Tổ đội, chọn lại thẻ nhiệm vụ đã xong để đổi về bộ thức tỉnh của nhân vật.
+- Sau 8 lần dùng một chiêu Thân pháp, nối tiếp bằng Kiếm pháp trong 1,35 giây khi ở gần địch để kích hoạt Hồi ảnh. Ở độ khó Thường và Khắc nghiệt, khi trùm chương dưới nửa máu, để ý vòng vàng và dùng đòn nặng ngắt thế.
+- Mở **Cài đặt → Phím và hiển thị** ở trang chủ. Có hai bộ phím độc lập, tùy chọn giảm chớp, bộ đếm FPS, độ nhạy chuột và đảo trục dọc. Các hướng dẫn trên dùng phím mặc định.
+- Trong Operations, giữ ngắm trước khi bấm Q hoặc E để nghiêng. Mức hiệu ứng Nhẹ giảm độ phân giải khung cảnh 3D. Trình duyệt giữ dữ liệu theo ô lưu và địa chỉ trang. Khi có đủ dung lượng, kho và xưởng có thêm bản dự phòng trên cùng thiết bị.
+
 ## Operations FPS
 
 Mở **Operations → Xưởng súng** trước khi xuất phát. Chọn ô 1, 2 hoặc 3 rồi chọn súng. Nếu khẩu súng đã có trong ô khác, hai ô sẽ đổi chỗ. Kéo mô hình để xoay. Chọn ống ngắm, đầu nòng, tay cầm và hộp đạn, kiểm tra chỉ số rồi bấm **Lưu trang bị**. Mỗi ô lưu trò chơi có cấu hình riêng trên trình duyệt hiện tại.
