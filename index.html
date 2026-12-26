@@ -9644,7 +9644,17 @@ function pointer18(e){
 }
 if(typeof window!=='undefined'){
  screenEl.addEventListener('contextmenu',e=>{if(arena?.ops)e.preventDefault()})
- window.addEventListener('pointerup',e=>{if(arena?.ops){if(e.button===2)keys.Zoom=false;if(!e.button)keys.KeyJ=false}})
+ // Pointer events only report the first button down and last button up.
+ screenEl.addEventListener('mousedown',e=>{
+  if(arena?.ops&&mode==='play'&&(e.buttons&3)===3&&(e.button===0||e.button===2))pointer18(e)
+ })
+ function releaseMouseButton20(e){
+  if(!arena?.ops)return
+  if(e.button===2)keys.Zoom=false
+  if(!e.button)keys.KeyJ=false
+ }
+ window.addEventListener('mouseup',releaseMouseButton20)
+ window.addEventListener('pointerup',releaseMouseButton20)
  document.addEventListener('mousemove',e=>{
   if(!arena?.ops||mode!=='play'||large16||op15.pack||(document.pointerLockElement!==screenEl&&!(e.buttons&&e.target===screenEl)))return
   let o=op15,k=.0026/(1+o.aim*(guns18[o.gun].zoom-.7))
