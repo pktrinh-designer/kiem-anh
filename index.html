@@ -260,6 +260,26 @@ button:active{transform:scale(.98)}
 #hub .table16 img.sig15{width:1.9cqw;height:1.9cqw}
 
 #hub .table16 img.sig15{height:2.45cqw;width:2.45cqw;image-rendering:auto}#hub .stock15 img.sig15{width:3.6cqw;height:3.6cqw;image-rendering:auto}
+#hub .inn15 main.bench19{left:2%;right:2%;padding:1.4cqw;bottom:2%;top:11%;border-color:#5e807d;background:linear-gradient(122deg,#11202c,#091622)}
+.bench19 .tools19,.bench19 footer{display:flex;align-items:center;gap:1cqw}
+.bench19 h2,.bench19 footer span{margin:0 auto 0 0}
+.bench19 footer span{color:#99c7c9;font-size:1.1cqw}
+#hub .bench19 section{flex:1;min-height:0;display:grid;grid-template-columns:21% 1fr 26%;gap:1.2cqw;padding:1cqw 0}
+#hub .bench19 section button{padding:.28cqw .62cqw;font-size:1.05cqw;font-weight:600;background:#192c3b;border:1px solid #415568;color:#cedeec}
+#hub .bench19 button.active19,#hub .bench19 button:hover{color:#afffdf;background:#184743;border-color:#66debb}
+.bench19 .list19{display:grid;gap:.29cqw;grid-template-rows:repeat(12,1fr)}
+#hub .bench19 .list19 button{display:flex;justify-content:space-between;align-items:center;gap:.2cqw}
+.bench19 small{font-size:.96cqw;color:#acc5cb}
+.mods19{display:grid;gap:.65cqw}
+.mods19 div{display:grid;grid-template-columns:1fr 1fr;gap:.32cqw}
+.mods19 b{grid-column:span 2;font-size:.94cqw;letter-spacing:.11em;color:#e0b477}
+.stage19{display:flex;flex-direction:column;align-items:center;border-radius:.55cqw;background:radial-gradient(ellipse at 50% 28%,#546675,#182c3c 70%,#142432);padding:1cqw;min-height:0}
+#hub .stage19 canvas{position:static;display:block;min-height:0;width:100%;height:auto;flex:1;cursor:grab;image-rendering:auto;touch-action:none}
+.stage19 strong{align-self:start;font-size:1.55cqw;color:#ffdc98}
+.stats19{display:grid;width:100%;grid-template-columns:repeat(4,1fr);gap:.7cqw;margin-top:.85cqw}
+.stats19 span{border-top:1px solid #789299;padding-top:.4cqw;color:#adbdcc;font-size:1cqw}
+.stats19 b{display:block;color:#fff;font-size:1.26cqw;margin-top:.2cqw}
+
 </style>
 <div id="hub"></div>
 
@@ -2758,6 +2778,7 @@ function sheetView(){
 let defaultDiff=1
 try{defaultDiff=Number(localStorage.getItem('ka:diff')??1)}catch{}
 function touch(cmd){
+if(/^(bench19|slot19|pick19|part19|save19|reset19)(:|$)/.test(cmd)){choose19(cmd);return}
 if(cmd==='credit18'){const el=document.createElement('dialog');el.style='max-height:68vh;max-width:65vw;background:#112334;color:#edf5f5;white-space:pre-wrap;padding:20px;overflow:auto;font:14px system-ui';const btn=document.createElement('button');btn.textContent='Đóng';btn.onclick=()=>el.close();el.append(btn,document.createTextNode('\n'+credits18));el.onclose=()=>el.remove();document.body.append(el);el.showModal();return}
 if(/^(npc16|region16|book16|tier16|page16|heal16|practice16)(:|$)/.test(cmd)){event16(cmd);return}
 if(cmd==='drill15'){drill15(selection);return}if(cmd==='endDrill15'){action('Escape');return}
@@ -8640,7 +8661,7 @@ function inn15(){
  if(!tab15){
   body=hallBody16(a)
  }else{
-  if(tab15===1)body=board16(a)
+  if(tab15===4)body=benchUI19();else if(tab15===1)body=board16(a)
   else if(tab15===3)body=book16()
   else body='<main><h2>Kho chiến lợi phẩm　·　'+a.trips+' chuyến thành công</h2><p>Bấm vào vật phẩm để bán từng món. Vàng dùng mua túi hoặc chuyển vào ô Cốt truyện hiện tại.</p><div class="stock15">'+(a.stock.map((n,id)=>n?btn('sell15:'+id,piece15(id)+'<span style="color:'+loot15[rare15(id)][1]+'">'+label15(id)+' ×'+n+'</span><small>'+price15(id)+' vàng</small>'):'').join('')||'<p>Kho trống. Rút quân cùng chiến lợi phẩm để cất đồ tại đây.</p>')+'</div><footer>'+btn('pack15',a.kit?'Đã có túi 10 ô':'Túi 10 ô · 90 vàng')+btn('transfer15','Chuyển vàng sang truyện')+btn('tab15:1','Operations','sun')+'</footer></main>'
  }
@@ -8935,7 +8956,8 @@ function update16(d){
 for(let m of o.mobs){
   if(!m.hp||m.hp<0||abs(m.x-p.x)>310||abs(m.y-p.y)>310)continue
   let r=dist16(m,p),boss=m.k===3,ranged=m.k===1||m.k===2,range=ranged?148:boss?141:16
-  m.hit-=d;m.cd-=d;m.angry=(m.angry||0)-d;if(!line18(o,m.x,m.y)){m.wind=0;continue}
+  m.moving=false;
+m.hit-=d;m.cd-=d;m.angry=(m.angry||0)-d;if(!line18(o,m.x,m.y)){m.wind=0;continue}
   if(m.wind>0){
    m.wind-=d
    if(m.wind<=0){
@@ -8947,7 +8969,7 @@ for(let m of o.mobs){
    let patrol=r>(m.angry>0?320:boss?228:179),tx=patrol?m.ox+sin(arena.time+m.oy)*32:p.x,ty=patrol?m.oy+cos(arena.time+m.ox)*32:p.y
    m.dir=Math.atan2(ty-m.y,tx-m.x)
    if(!patrol&&r<range&&m.cd<=0)m.wind=boss?.8:.46
-   else if(patrol||r>range-6){let speed=d*(patrol?16:boss?54:42);step16(m,cos(m.dir)*speed,sin(m.dir)*speed,o)}
+   else if(patrol||r>range-6){let speed=d*(patrol?16:boss?54:42);step16(m,cos(m.dir)*speed,sin(m.dir)*speed,o);m.stride=(m.stride||0)+speed;m.moving=true}
   }
  }
  for(let b of o.shots){if(b.delay>0){b.delay-=d;continue}b.life-=d;b.dir+=(b.turn||0)*d;b.x+=cos(b.dir)*(b.v||138)*d;b.y+=sin(b.dir)*(b.v||138)*d;if(!o.free(b.x,b.y,1))b.life=0;else if(dist16(b,p)<12){b.life=0;hit16(o,b.damage||21)}}
@@ -9131,7 +9153,7 @@ function hallBody16(a){
 }
 function board16(a){
  let u=regions16[map16],job=a.job<0?'Tự do khám phá':a.due?'Về quán nhận tiền công':hosts15[a.job][3]
- return '<main><h2>Operations　/　'+u[0]+'</h2><p>'+job+'　·　800 ha　·　Tìm đồ 4 phút　+　Rút quân 120 giây</p><div class="maps16">'+regions16.map(([name,b,c,col],i)=>'<button style="--h:#'+b+';--d:#'+c+';--a:#'+col+'" class="'+(map16===i?'on':'')+'" data-do="region16:'+i+'">'+preview17(i)+'<small>'+String(i+1).padStart(2,'0')+'　/　'+regions16[i][4]+'</small><b>'+name+'</b></button>').join('')+'</div><p>'+routes17[map16].name+' · '+routes17[map16].skill+'　　 A · '+routes17[map16].nodes[1].name+'　　 B · '+routes17[map16].nodes[2].name+'</p><p>Góc nhìn thứ nhất · Chuột trái bắn / phải ngắm · 1–3 đổi súng · R nạp · E nhặt · Tab ba lô · M bản đồ<br>WASD di chuyển · Phím mũi tên xoay nhìn · G gọi rút sớm · Giữ E tại A hoặc B đủ 3 giây. Quá hạn mất hết đồ trong túi.</p><footer>'+btn('book16','Sổ vật phẩm')+btn('tab15:2','Kho đồ')+btn('go15','Xuất phát　→','sun')+'</footer></main>'
+ return '<main><h2>Operations　/　'+u[0]+'</h2><p>'+job+'　·　800 ha　·　Tìm đồ 4 phút　+　Rút quân 120 giây</p><div class="maps16">'+regions16.map(([name,b,c,col],i)=>'<button style="--h:#'+b+';--d:#'+c+';--a:#'+col+'" class="'+(map16===i?'on':'')+'" data-do="region16:'+i+'">'+preview17(i)+'<small>'+String(i+1).padStart(2,'0')+'　/　'+regions16[i][4]+'</small><b>'+name+'</b></button>').join('')+'</div><p>'+routes17[map16].name+' · '+routes17[map16].skill+'　　 A · '+routes17[map16].nodes[1].name+'　　 B · '+routes17[map16].nodes[2].name+'</p><p>Góc nhìn thứ nhất · Chuột trái bắn / phải ngắm · 1–3 đổi súng · R nạp · E nhặt · Tab ba lô · M bản đồ<br>WASD di chuyển · Phím mũi tên xoay nhìn · G gọi rút sớm · Giữ E tại A hoặc B đủ 3 giây. Quá hạn mất hết đồ trong túi.</p><footer>'+btn('book16','Sổ vật phẩm')+btn('tab15:2','Kho đồ')+btn('bench19','Xưởng súng')+btn('go15','Xuất phát　→','sun')+'</footer></main>'
 }
 function book16(){
  let tier=tiers16[bookTier16],start=starts16[bookTier16]+bookPage16*7,last=starts16[bookTier16]+tier[3]
@@ -9304,12 +9326,93 @@ function pic18(id){
 }
 const pics18=new Map()
 
-const guns18=[
- {name:'K-30  /  TỰ ĐỘNG',mag:30,stock:180,rate:.093,reload:1.64,dmg:39,range:362,spread:.016},
- {name:'BÃO  /  SÚNG SĂN',mag:6,stock:48,rate:.73,reload:2.05,dmg:22,range:142,spread:.104},
- {name:'ƯNG  /  THIỆN XẠ',mag:9,stock:54,rate:.52,reload:1.92,dmg:108,range:480,spread:.006}
+const models19=[
+ ['K-30','Súng trường',30,180,.093,1.64,39,362,.016,.76,10.6,0x99704c],
+ ['Bão','Súng săn',6,48,.73,2.05,22,142,.104,1.5,9.6,0x954d29,9],
+ ['Ưng','Thiện xạ',9,54,.52,1.92,108,480,.006,1.25,13.4,0x49726e],
+ ['Tia 9','Tiểu liên',36,216,.063,1.38,24,190,.025,.54,7.8,0x3e5366],
+ ['Sơn Ca','Súng ngắn',15,105,.17,1.08,48,178,.022,.89,5.1,0x939fac],
+ ['Trấn Sơn','Trung liên',72,288,.108,3.44,46,390,.024,.96,12.3,0x625f44],
+ ['Mưa Rào','Súng săn tự động',10,60,.34,2.52,16,125,.134,1.1,9,0x716c65,7],
+ ['Lôi 3','Loạt 3 viên',27,162,.065,1.75,44,347,.014,.63,10.2,0x984b38],
+ ['Tuyết','Bắn tỉa',5,35,1.17,2.58,198,465,.004,1.6,14.8,0xb0b5b0],
+ ['Cáo Đỏ','Carbine',24,168,.121,1.47,49,329,.013,.82,9.4,0x8c4834],
+ ['Sấm','Súng ngắn hạng nặng',8,56,.31,1.54,87,254,.012,1.39,6.2,0xbf9154],
+ ['Dạ Vũ','Tiểu liên đôi băng',50,200,.077,2.08,29,219,.023,.62,8.6,0x494557]
+].map(([tag,kind,mag,stock,rate,reload,dmg,range,spread,kick,length,color,pellets=1],id)=>({id,name:tag+'  /  '+kind,tag,kind,mag,stock,rate,reload,dmg,range,spread,kick,length,color,pellets}))
+const parts19=[
+ ['ỐNG NGẮM','Thước ngắm','Chấm đỏ','Ống 2×','Ống 4×'],
+ ['ĐẦU NÒNG','Tiêu chuẩn','Hãm giật','Giảm thanh','Nòng dài'],
+ ['TAY CẦM','Ốp thường','Tay dọc','Tay nghiêng','Bọc cao su'],
+ ['HỘP ĐẠN','Tiêu chuẩn','Mở rộng','Rút nhanh','Gọn nhẹ']
 ]
+function defaults19(){
+ return {slots:[0,1,2],parts:models19.map((g,i)=>[[1,0,2,1,0,1,0,1,3,1,0,1][i],0,0,0])}
+}
+function gear19(){
+ try{
+  let a=JSON.parse(localStorage.getItem('kiemanh.armory19.'+slotNo))
+  if(a.slots.length===3&&new Set(a.slots).size===3&&a.slots.every(i=>Number.isInteger(i)&&models19[i])&&a.parts.length===models19.length&&a.parts.every(r=>r.length===4&&r.every(v=>Number.isInteger(v)&&v>=0&&v<4)))return a
+ }catch{}
+ return defaults19()
+}
+function tuned19(id,mods){
+ let g={...models19[id],mods:mods.slice()},[s,b,f,m]=mods
+ g.zoom=[1.26,1.52,2.12,4.24][s];g.speed=[20,16,13,10][s];g.sound=1
+ if(b===1){g.kick*=.69;g.spread*=1.06}
+ if(b===2){g.sound=.36;g.range=round(g.range*.9)}
+ if(b===3){g.range=min(488,round(g.range*1.19));g.speed*=.86}
+ if(f===1){g.kick*=.8;g.speed*=.92}
+ if(f===2)g.speed*=1.28
+ if(f===3)g.spread*=.78
+ if(m===1){g.mag=Math.ceil(g.mag*1.43);g.reload*=1.18}
+ if(m===2){g.reload*=.77;g.mag=max(3,floor(g.mag*.91))}
+ if(m===3){g.mag=max(3,floor(g.mag*.75));g.speed*=1.3;g.reload*=.83}
+ return g
+}
+let guns18=defaults19().slots.map(i=>tuned19(i,defaults19().parts[i]))
+let bench19=null
+function arm19(){
+ let a=gear19()
+ guns18=a.slots.map(i=>tuned19(i,a.parts[i]))
+}
+function choose19(cmd){
+ let [k,raw,n]=cmd.split(':'),i=Number(raw),b=bench19
+ if(k==='bench19'){bench19={...gear19(),at:0,yaw:1.36};tab15=4}
+ else if(!b)return
+ else if(k==='slot19')b.at=i
+ else if(k==='pick19'){
+  let old=b.slots.indexOf(i)
+  if(old>=0)b.slots[old]=b.slots[b.at]
+  b.slots[b.at]=i
+ }else if(k==='part19')b.parts[b.slots[b.at]][i]=Number(n)
+ else if(k==='reset19')b.parts[b.slots[b.at]]=defaults19().parts[b.slots[b.at]]
+ else if(k==='save19'){
+  try{localStorage.setItem('kiemanh.armory19.'+slotNo,JSON.stringify({slots:b.slots,parts:b.parts}));arm19();tab15=1;msg15='Đã lưu trang bị cho ô '+(slotNo+1)}
+  catch{msg15='Không lưu được trang bị. Kiểm tra bộ nhớ trình duyệt.'}
+ }
+ hubStamp=''
+}
+function benchUI19(){
+ let b=bench19,id=b.slots[b.at],g=tuned19(id,b.parts[id])
+ function button(k,s,on){return '<button data-do="'+k+'" class="'+(on?'active19':'')+'">'+s+'</button>'}
+ if(typeof window!=='undefined')requestAnimationFrame(paintBench19)
+ let stats=[['Sát thương',g.dmg+(g.pellets>1?' × '+g.pellets:'')],['Tầm bắn',g.range+' m'],['Tốc độ',round(60/g.rate)+'/ph'],['Độ giật',g.kick.toFixed(2)],['Băng đạn',g.mag],['Nạp đạn',g.reload.toFixed(2)+' s'],['Vào ngắm',round(2300/g.speed)+' ms'],['Tản đạn', (g.spread*57.3).toFixed(2)+'°']]
+ return '<main class="bench19"><div class="tools19"><h2>Xưởng súng</h2>'+b.slots.map((j,i)=>button('slot19:'+i,(i+1)+'　'+models19[j].tag,b.at===i)).join('')+'</div><section><div class="list19">'+models19.map((a,i)=>button('pick19:'+i,'<b>'+a.tag+'</b><small>'+a.kind+'</small>',i===id)).join('')+'</div><div class="stage19"><strong>'+g.tag+'　<small>'+g.kind+'</small></strong><canvas id="model19" width="1024" height="404"></canvas><small>Kéo để xoay　·　Chọn súng để thay ô '+(b.at+1)+'</small><div class="stats19">'+stats.map(([n,v])=>'<span>'+n+'<b>'+v+'</b></span>').join('')+'</div></div><div class="mods19">'+parts19.map(([name,...a],j)=>'<div><b>'+name+'</b>'+a.map((v,i)=>button('part19:'+j+':'+i,v,g.mods[j]===i)).join('')+'</div>').join('')+'</div></section><footer><span>'+ (g.sound<1?'Giảm âm khi bắn · Tầm bắn giảm 10%':'Mỗi khẩu lưu bộ phụ kiện riêng')+'</span>'+btn('reset19','Mặc định')+btn('tab15:1','Hủy')+btn('save19','Lưu trang bị','sun')+'</footer></main>'
+}
+function paintBench19(){
+ let can=document.getElementById('model19'),b=bench19
+ if(!can||!b)return
+ renderer18??=engine18()
+ if(!renderer18)return
+ let draw=()=>renderer18.preview(can,tuned19(b.slots[b.at],b.parts[b.slots[b.at]]),b.yaw)
+ can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);can.lastX=e.clientX}
+ can.onpointermove=e=>{if(can.hasPointerCapture(e.pointerId)){b.yaw+=(e.clientX-can.lastX)*.012;can.lastX=e.clientX;draw()}}
+ draw()
+}
+
 function sites18(o){
+arm19();o.burst=0;
  let houses=[],walls=[],cells=new Map(),open=o.free
  function wall(x,y,w,h,a){
   let b={x,y,w,h,a};walls.push(b)
@@ -9379,26 +9482,27 @@ function lootNear18(o){
 function reload18(o){
  let i=o.gun,g=guns18[i]
  if(o.load||o.mag[i]>=g.mag||!o.reserve[i]||o.swap)return
- o.load=g.reload;sound(490,.12,.1,'square',124)
+ o.burst=0;o.load=g.reload;sound(490,.12,.1,'square',124)
 }
 function fire18(o){
  if(o.cd>0||o.load||o.swap||o.dash||o.pack||large16||mode!=='play')return
  let i=o.gun,g=guns18[i]
  if(!o.mag[i]){reload18(o);return}
- o.cd=g.rate;o.mag[i]--;o.flash=.063;o.kick=min(1.6,o.kick+[.76,1.5,1.25][i])
+ if(g.id===7&&!o.burst)o.burst=min(3,o.mag[i])
+ o.cd=g.id===7&&--o.burst===0?.29:g.rate;o.mag[i]--;o.flash=g.sound<1?.016:.063;o.kick=min(1.8,o.kick+g.kick)
  o.casing.push({life:.46,v:random()})
  if(mix&&!mute){
-  brush(mix.fx,5900,120,i?.38:.21,.72);brush(mix.fx,800,55,.41,.42)
-  sound(i?147:182,.17,.37,'triangle',30)
+  brush(mix.fx,5900*g.sound,120,g.rate>.18?.38:.21,.72*g.sound);brush(mix.fx,800,55,.41,.42*g.sound)
+  sound(195-g.kick*45,.17,.37*g.sound,'triangle',30)
  }
  let hits=new Map()
- for(let j=0;j<(i===1?9:1);j++){
-  let spread=g.spread*(1-o.aim*(i===1?.25:.91)),a=o.dir+(random()-.5)*spread*2,b=o.pitch+(random()-.5)*spread*2
-  let chosen=null,depth=g.range,head=false
+ for(let j=0;j<g.pellets;j++){
+  let spread=g.spread*(1-o.aim*(g.pellets>1?.25:.91)),a=o.dir+(random()-.5)*spread*2,b=o.pitch+max(0,o.kick-g.kick)*.015+(random()-.5)*spread*2
+  let chosen=null,depth=min(488,g.range),head=false
   for(let m of o.mobs)if(m.hp>0){
    let x=m.x-p.x,y=m.y-p.y,z=x*cos(a)+y*sin(a),s=m.k===3?1.52:1
    if(z<0||z>depth||abs(y*cos(a)-x*sin(a))>4.8*s)continue
-   let h=12+Math.tan(b)*z
+   let h=12-(keys.ControlLeft?3:0)+Math.tan(b)*z
    if(h<0||h>17*s||!line18(o,m.x,m.y))continue
    depth=z;chosen=m;head=h>12.7*s
   }
@@ -9407,7 +9511,7 @@ function fire18(o){
  for(let [m,n] of hits){
   m.hit=.18;m.hp-=n;m.angry=5;o.hitmark=.23;o.dmg=n;for(let j=0;j<(m.hp<=0?20:7);j++)o.streaks.push({x:m.x,y:m.y,z:m.hp>0?11:6,vx:random()*48-24,vy:random()*48-24,vz:random()*36,life:.2+random()*.42,c:j%3?0xffbb54:0xfff4cb})
   if(m.hp<=0){
-   o.kills++;o.reserve[i]+=i===0?9:2
+   o.kills++;o.reserve[i]+=max(2,round(g.mag*.27))
    if(m.k===3){o.chief=true;tell('Đã hạ chỉ huy · Mang ấn về điểm B')}
    o.loot.push({x:m.x,y:m.y,ids:roll16()});cue('impact',m.x,2)
   }
@@ -9426,7 +9530,7 @@ function motion18(o,d){
   if(prev>.42&&o.load<=.42)sound(840,.11,.085,'square',220)
   if(!o.load){let n=min(g.mag-o.mag[i],o.reserve[i]);o.reserve[i]-=n;o.mag[i]+=n}
  }
- o.aim+=((!o.load&&!o.swap&&(keys.Zoom||keys.KeyZ)?1:0)-o.aim)*(1-Math.exp(-16*d))
+ o.aim+=((!o.load&&!o.swap&&(keys.Zoom||keys.KeyZ)?1:0)-o.aim)*(1-Math.exp(-g.speed*d))
  o.dir+=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*d*(2.22-o.aim*1.38)
  o.pitch=clamp(o.pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*d,-1.05,.88)
  let f=+!!keys.KeyW-!!keys.KeyS,r=+!!keys.KeyD-!!keys.KeyA,moving=!!(f||r)
@@ -9442,7 +9546,7 @@ function motion18(o,d){
  if(o.dash||moving)step16(p,cos(ang)*v,sin(ang)*v,o,4)
  o.st=clamp(o.st+(run?-11:17)*d,0,100)
  reveal16(o)
- if(keys.KeyJ)fire18(o)
+ if(keys.KeyJ||o.burst>0)fire18(o)
  return moving
 }
 function release18(){
@@ -9470,7 +9574,7 @@ function controls18(k){
  if(k==='KeyG')evac17(o)
  if(k==='KeyR')reload18(o)
  if(k==='KeyJ')fire18(o)
- if(/^Digit[123]$/.test(k)&&o.gun!==Number(k[5])-1){o.gun=Number(k[5])-1;o.load=0;o.swap=.38;cue('guard',p.x)}
+ if(/^Digit[123]$/.test(k)&&o.gun!==Number(k[5])-1){o.gun=Number(k[5])-1;o.load=0;o.burst=0;o.swap=.38;cue('guard',p.x)}
  if(k==='KeyK'&&!o.dd&&o.st>=18){o.dd=.82;o.dash=.17;o.st-=18;cue('dodge',p.x)}
  if(k==='KeyH'&&p.pots&&p.hp<p.max){p.hp=min(p.max,p.hp+70);p.pots--}
  if(k==='KeyL'||k==='KeyQ'){let a=o.dir;attack16(k==='KeyQ'?2:1);o.dir=a}
@@ -9493,7 +9597,7 @@ if(typeof window!=='undefined'){
  window.addEventListener('pointerup',e=>{if(arena?.ops){if(e.button===2)keys.Zoom=false;if(!e.button)keys.KeyJ=false}})
  document.addEventListener('mousemove',e=>{
   if(!arena?.ops||mode!=='play'||large16||op15.pack||(document.pointerLockElement!==screenEl&&!(e.buttons&&e.target===screenEl)))return
-  let o=op15,k=.0026*(1-.56*o.aim)
+  let o=op15,k=.0026/(1+o.aim*(guns18[o.gun].zoom-.7))
   o.dir+=e.movementX*k;o.pitch=clamp(o.pitch-e.movementY*k,-1.05,.88);o.sway=clamp(o.sway+e.movementX*k,-.22,.22)
  })
 }
@@ -9501,7 +9605,7 @@ if(typeof window!=='undefined'){
 ;
 let renderer18
 function engine18(){
- let canvas=document.createElement('canvas');canvas.width=960;canvas.height=540
+ let canvas=document.createElement('canvas');canvas.width=1152;canvas.height=648
  let gl=canvas.getContext('webgl',{alpha:true,antialias:false,preserveDrawingBuffer:false})
  if(!gl)return null
  let prog=gl.createProgram()
@@ -9511,7 +9615,7 @@ function engine18(){
   gl.attachShader(prog,sh)
  }
  stage(gl.VERTEX_SHADER,`
- attribute vec3 pt,col;
+ attribute vec3 pt,col,normal;attribute float kind;varying vec3 N;varying float mat;
  uniform vec3 camera;
  uniform vec4 rot;
  uniform float zoom;
@@ -9522,88 +9626,163 @@ function engine18(){
   float f=p.x*rot.x+p.y*rot.y;
   float z=f*rot.z+p.z*rot.w;
   gl_Position=vec4((p.y*rot.x-p.x*rot.y)*zoom,(p.z*rot.z-f*rot.w)*zoom*1.777778,z*1.0006-.35,z);
-  tint=col;pos=pt;distanceZ=z;
+  tint=col;pos=pt;distanceZ=z;N=normal;mat=kind;
  }`)
- stage(gl.FRAGMENT_SHADER,`
- precision highp float;
- varying vec3 tint,pos;
- varying float distanceZ;
- uniform vec3 mist;
- uniform float world;
- float hash(vec2 v){vec3 p=fract(vec3(v.xyx)*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
- void main(){
-  float grain=hash(floor(pos.xy*1.6)+floor(pos.z*1.6)*vec2(1.,3.));
-  vec3 rgb=tint*(.94+.11*grain);
-  if(world>.5){
-   if(abs(pos.z)<.04){
-    vec2 uv=pos.xy/12.5;
-    float dust=hash(floor(pos.xy*.28));
-    rgb*=.90+dust*.12+.09*hash(floor(uv));
-    if(min(fract(uv.x),fract(uv.y))<.015)rgb*=.85;
-   }
-   rgb=mix(rgb,mist,smoothstep(15.,445.,distanceZ)*.94);
-  }
-  gl_FragColor=vec4(rgb,1.);
- }`)
- gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
+ stage(gl.FRAGMENT_SHADER,"precision highp float;\n varying vec3 tint,pos,N;\n varying float distanceZ,mat;\n uniform vec3 mist,camera;\n uniform float world;\n uniform sampler2D noiseTex;\n float noiseAt(vec2 p){return texture2D(noiseTex,p/256.).r;}\n void main(){\n  vec3 n=normalize(N),v=normalize(camera-pos),L=normalize(vec3(-.47,-.58,.76));\n  vec3 rgb=tint;\n  float spec=.06;\n  float nd=max(dot(n,L),0.);\n  vec2 uv=abs(n.z)>.6?pos.xy:vec2(abs(n.x)>.6?pos.y:pos.x,pos.z);\n  float fine=noiseAt(uv*(world>.5?3.5:92.))-.5;\n  float patina=noiseAt(uv*.46)-.5;\n  if(mat<.5){\n   rgb*=1.+.12*fine+.16*patina;\n  }else if(mat<1.5){\n   vec2 tile=uv/vec2(14.,9.);\n   tile.x+=.5*mod(floor(tile.y),2.);\n   vec2 seam=abs(fract(tile)-.5);\n   float line=smoothstep(.488,.5,max(seam.x,seam.y));\n   float grime=noiseAt(uv*.066);\n   rgb*=.92+fine*.22+patina*.23+.22*(grime-.5)-line*.29;\n   rgb=mix(rgb,rgb.bgr*.75,smoothstep(.73,.95,grime)*.54);\n   spec=.17*grime;\n  }else if(mat<2.5){\n   spec=.46;\n   rgb*=1.+fine*.16+.075*noiseAt(vec2(uv.x*43.,uv.y*.83));\n  }else if(mat<3.5){\n   rgb*=.97+.19*fine+.20*patina;\n   vec2 t=uv/vec2(4.2,1.9);t.x+=.5*mod(floor(t.y),2.);\n   vec2 edge=abs(fract(t)-.5);\n   rgb*=1.+.23*(noiseAt(floor(t))-.5)-.25*smoothstep(.44,.5,max(edge.x,edge.y));\n   rgb*=.6+.4*smoothstep(0.,5.,pos.z);\n  }else if(mat<4.5){\n   spec=.02;\n   rgb*=.95+.19*fine+.06*sin(uv.x*168.)*sin(uv.y*164.);\n  }else if(mat>5.5&&mat<6.5){\n   vec3 ref=reflect(-v,n);\n   rgb=mix(vec3(.055,.10,.14),mist,.27+.34*ref.z+.16*sin(13.*ref.z));\n   spec=.75;\n  }else if(mat>7.5){\n   float f=dot(n,v);\n   rgb=mix(vec3(.06,.12,.20),vec3(.18,.38,.43),abs(f));\n   rgb+=.39*smoothstep(.91,.99,sin(6.*pos.z+pos.y*3.4))*(.52+.41*f);\n   spec=.74;\n  }else if(mat>6.5){\n   spec=.14;\n   rgb*=.84+.23*noiseAt(uv*vec2(.32,4.5))+.18*fine;\n  }\n  float fres=pow(1.-clamp(dot(n,v),0.,1.),3.);\n  float shine=pow(max(dot(n,normalize(v+L)),0.),29.);\n  vec3 sky=vec3(.66,.79,1.);\n  rgb=rgb*(vec3(.49,.55,.63)+.12*n.z+vec3(.78,.69,.57)*nd)+spec*(shine*vec3(1.,.94,.84)+fres*.55*sky);\n  if(mat>4.5&&mat<5.5)rgb=tint*1.48;\n  if(world>.5){\n   rgb=mix(rgb,mist,smoothstep(8.,440.,distanceZ)*.95);\n  }\n  gl_FragColor=vec4(rgb,1.);\n }\n")
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
  gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
- const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf)
- for(let [i,key] of ['pt','col'].entries()){let j=gl.getAttribLocation(prog,key);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,3,gl.FLOAT,false,24,i*12)}
- let U={};for(let k of ['camera','rot','zoom','mist','world'])U[k]=gl.getUniformLocation(prog,k)
- let data=new Float32Array(1500000),len=0
- const faces=[[0,1,5,4,.73],[2,6,7,3,.87],[0,4,6,2,.59],[1,3,7,5,.99],[4,5,7,6,1.18],[0,2,3,1,.5]]
- let verts=new Float32Array(24),tr=null
- function cube(x,y,z,w,l,h,col,yaw=0,shine=1){
-  if(len+216>data.length)return
-  let a=cos(yaw),b=sin(yaw)
-  for(let j=0;j<8;j++){
-   let dx=(j&1?.5:-.5)*w,dy=(j&2?.5:-.5)*l,dz=(j&4?.5:-.5)*h
-   let X=x+dx*a-dy*b,Y=y+dy*a+dx*b,Z=z+dz
-   if(tr){
-    let nx=X*tr.ca-Z*tr.sa,nz=Z*tr.ca+X*tr.sa
-    Z=tr.z+nz*tr.cb+Y*tr.sb;X=tr.y+Y*tr.cb-nz*tr.sb;Y=tr.x+nx
-   }
-   verts[j*3]=X;verts[j*3+1]=Y;verts[j*3+2]=Z
+ const buf=gl.createBuffer(),groundBuffer=gl.createBuffer();let lastView="",terrainCount=0;function bind19(buffer){gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+ for(let [i,key] of ['pt','col','normal','kind'].entries()){let j=gl.getAttribLocation(prog,key);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,i===3?1:3,gl.FLOAT,false,40,i*12)}
+ }bind19(buf)
+let U={};for(let k of ['camera','rot','zoom','mist','world'])U[k]=gl.getUniformLocation(prog,k)
+ const noise=gl.createTexture(),noiseData=new Uint8Array(256*256),rand=rng16(93)
+ for(let j=0;j<noiseData.length;j++)noiseData[j]=floor(rand()*256)
+ gl.bindTexture(gl.TEXTURE_2D,noise);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,256,256,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,noiseData);gl.generateMipmap(gl.TEXTURE_2D)
+ let data=new Float32Array(2800000),len=0,tr=null,material=0
+ function emit(v,n,c,m){
+  let x=v[0],y=v[1],z=v[2],a=n[0],b=n[1],d=n[2]
+  if(tr){
+   let X=x*tr.ca-z*tr.sa,Z=x*tr.sa+z*tr.ca,A=a*tr.ca-d*tr.sa,D=a*tr.sa+d*tr.ca
+   x=tr.y+y*tr.cb-Z*tr.sb;z=tr.z+Z*tr.cb+y*tr.sb;y=tr.x+X
+   a=b*tr.cb-D*tr.sb;d=D*tr.cb+b*tr.sb;b=A
   }
-  let r=(col>>16)*shine/255,g=(col>>8&255)*shine/255,bv=(col&255)*shine/255
-  for(let f of faces){
-   let k=f[4]
-   if(!tr&&(f===faces[5]&&z<=0||f===faces[4]&&z+h/2>13||f===faces[5]&&z-h/2<8))continue
-   for(let n=0;n<6;n++){
-    let v=f[n===3?0:n===4?2:n===5?3:n]*3
-    data[len++]=verts[v];data[len++]=verts[v+1];data[len++]=verts[v+2];data[len++]=r*k;data[len++]=g*k;data[len++]=bv*k
+  if(len>=data.length){let copy=new Float32Array(data.length*2);copy.set(data);data=copy}
+  data[len++]=x;data[len++]=y;data[len++]=z
+  data[len++]=(c>>16&255)/255;data[len++]=(c>>8&255)/255;data[len++]=(c&255)/255
+  data[len++]=a;data[len++]=b;data[len++]=d;data[len++]=m
+ }
+ function quad(A,B,C,D,N,c,m){
+  emit(A,N,c,m);emit(B,N,c,m);emit(C,N,c,m);emit(A,N,c,m);emit(C,N,c,m);emit(D,N,c,m)
+ }
+ function cube(x,y,z,w,l,h,c,yaw=0,shine=1){
+  let a=cos(yaw),b=sin(yaw),X=w*a*.5,Y=w*b*.5,U=-b*l*.5,V=a*l*.5,L=z-h*.5,H=z+h*.5
+  let A=[x-X-U,y-Y-V,L],B=[x+X-U,y+Y-V,L],C=[x+X+U,y+Y+V,L],D=[x-X+U,y-Y+V,L],E=[A[0],A[1],H],F=[B[0],B[1],H],G=[C[0],C[1],H],I=[D[0],D[1],H]
+  let m=shine>1.1?5:material
+  if(!tr&&H===0){quad(E,F,G,I,[0,0,1],c,1);return}
+  quad(A,B,F,E,[b,-a,0],c,m);quad(C,D,I,G,[-b,a,0],c,m)
+  quad(D,A,E,I,[-a,-b,0],c,m);quad(B,C,G,F,[a,b,0],c,m)
+  if(tr||H<15)quad(E,F,G,I,[0,0,1],c,m)
+  if(tr||L>8)quad(A,D,C,B,[0,0,-1],c,m)
+ }
+ const circleCache={}
+ function tube(A,B,r,R,col,m=material,count=10,caps=true,flat=1){
+  let x=B[0]-A[0],y=B[1]-A[1],z=B[2]-A[2],d=Math.hypot(x,y,z)||1
+  x/=d;y/=d;z/=d
+  let u=Math.hypot(x,y),a=u?y/u:1,b=u?-x/u:0,f=-z*b,g=z*a,h=x*b-y*a,k=(r-R)/d
+  let ring=circleCache[count]??=Array.from({length:count+1},(_,j)=>[cos(2*PI*j/count),sin(2*PI*j/count)])
+  let P,Q,T
+  for(let j=0;j<=count;j++){
+   let [s,v]=ring[j],X=a*s+f*v*flat,Y=b*s+g*v*flat,Z=h*v*flat
+   let U=[A[0]+X*r,A[1]+Y*r,A[2]+Z*r],V=[B[0]+X*R,B[1]+Y*R,B[2]+Z*R],N=[X+k*x,Y+k*y,Z+k*z]
+   if(j){
+    emit(P,T,col,m);emit(U,N,col,m);emit(V,N,col,m);emit(P,T,col,m);emit(V,N,col,m);emit(Q,T,col,m)
+    if(caps){
+     let n=[-x,-y,-z];emit(A,n,col,m);emit(U,n,col,m);emit(P,n,col,m)
+     n=[x,y,z];emit(B,n,col,m);emit(V,n,col,m);emit(Q,n,col,m)
+    }
    }
+   P=U;Q=V;T=N
+  }
+ }
+ function oval(x,y,z,w,l,h,col,m=material,n=10){
+  let old=null
+  for(let j=0;j<=5;j++){
+   let a=PI*(j/5-.5),r=cos(a),b=sin(a),row=[]
+   for(let i=0;i<=n;i++){
+    let u=r*cos(2*PI*i/n),v=r*sin(2*PI*i/n)
+    let pt=[x+w*u,y+l*v,z+h*b],norm=[u/w,v/l,b/h]
+    row.push([pt,norm])
+    if(j&&i)for(let q of [old[i-1],old[i],row[i],old[i-1],row[i],row[i-1]])emit(q[0],q[1],col,m)
+   }
+   old=row
   }
  }
  function flush(x,y,z,dir,pitch,zoom,world){
   gl.uniform3f(U.camera,x,y,z);gl.uniform4f(U.rot,cos(dir),sin(dir),cos(pitch),sin(pitch));gl.uniform1f(U.zoom,zoom);gl.uniform1f(U.world,world)
-  gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,len),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,len/6);len=0
+  gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,len),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,len/10);len=0
  }
- const palettes=[
+
+const palettes=[
  [0x887c6c,0x366477,0xcc9161,0xbacdd1,0x5686a6],[0x77824a,0x285441,0xdeb570,0xbddec7,0x599094],[0xce995e,0x975533,0xf1b25e,0xf8d2a1,0x519abe],[0xb8d4db,0x6594ad,0xeaaa47,0xe4f6ff,0x6b92bd],[0x68565a,0x382f3d,0xed5d36,0xd09687,0x583647],[0x717a57,0x376a65,0xe79a81,0xccdbbf,0x558690],[0x766c81,0x463e66,0xb698ff,0xbcb1d4,0x545277],[0x996441,0x703a31,0xff9e42,0xffd198,0x7495a3],[0x475973,0x25354d,0x80e3df,0x879fbb,0x182e56],[0x78865c,0x416b55,0xe4b85f,0xe7e8ca,0x509faa]]
  function building(q,base,accent,k){
   let {x,y,style}=q,H=[26,32,29][style],wall=[0xb4ab93,base,0xa59276][style],frame=0x283943
   cube(x,y,.12,75,75,.22,0x707376)
-  cube(x+5,y+3,.06,85,80,.1,0x4b4a47)
+  let dx=H*.48,dy=H*.63
+  quad([x-39,y-39,.1],[x+39,y-39,.1],[x+39+dx,y-39+dy,.1],[x+39+dx,y+39+dy,.1],[0,0,1],0x474749,1)
+  quad([x-39,y-39,.1],[x+39+dx,y+39+dy,.1],[x-39+dx,y+39+dy,.1],[x-39,y+39,.1],[0,0,1],0x474749,1)
+  if(style===1){
+   for(let j of [-1,1]){
+    tube([x+j*28,y-29,H],[x+j*28,y-29,H+8],2.7,2.7,frame,2,12)
+    tube([x+j*28,y-29,H+8],[x+j*28,y-29,H+8.6],3.6,3.6,accent,2,12)
+   }
+  }
+  if(style!==0)for(let j of [-1,1]){
+   for(let i=-34;i<=34;i+=8){
+    cube(x+i,y+36*j,H+3,.36,.36,6,frame)
+    cube(x+36*j,y+i,H+3,.36,.36,6,frame)
+   }
+   for(let i of [3,6]){
+    cube(x,y+36*j,H+i,72,.49,.52,frame)
+    cube(x+36*j,y,H+i,.49,72,.52,frame)
+   }
+  }
   for(let side of [-1,1])for(let axis=0;axis<2;axis++){
    function panel(k,s,z,w,d,h,col){cube(x+(axis?k:s*side),y+(axis?s*side:k),z,axis?w:d,axis?d:w,h,col)}
    for(let sign of [-1,1]){
-    panel(24*sign,36,H/2,25,3,H,wall)
+    material=style===1?7:3;panel(24*sign,36,H/2,25,3,H,wall);material=0
     panel(24*sign,36,2.4,25,3.6,4.8,frame)
     panel(11.6*sign,36,10,1.4,4,20,accent)
     panel(35*sign,36,H/2,2,4,H,frame)
     panel(24*sign,37.7,13,15,.65,8,frame)
+    material=6
     for(let j of [-1,1])panel(24*sign+3.5*j,38.2,13,6,.5,6,0x446677)
+    material=0
+    panel(24*sign,38.6,14,15,.4,.34,frame)
+    panel(24*sign,38.4,8.9,17,2.5,.65,0x817a71)
+    panel(24*sign,37.55,6.63,16,.2,3.5,0x444a48)
+    for(let j of [-1,1])panel(24*sign+6*j,38.8,13,.39,.42,7,frame)
+    if(style===2)for(let j=0;j<4;j++)panel(24*sign,38.8,10+j*1.76,15,.57,.4,0x39434b)
     panel(24*sign,38,18,17,3,1,0x273340)
     if(style===1)for(let j=0;j<6;j++)panel(sign*(14+j*3.7),37.6,22,1,.5,6,0xa2afb0)
    }
+   material=style===1?7:3
    panel(0,36,(H+19)/2,24,3,H-19,wall)
+   material=0
+   if(style===2){
+    panel(0,40,25,70,5,2,frame)
+    for(let i=-33;i<=33;i+=6)panel(i,42,28,.36,.4,5,frame)
+    for(let i of [27,30])panel(0,42,i,69,.42,.48,frame)
+   }else if(style===1){
+    for(let d of [-1,1]){
+     panel(d*25,39,24,15,2.4,6.8,frame)
+     for(let m=0;m<6;m++)panel(d*25,40.4,21.68+m,13,.6,.33,0x899697)
+    }
+   }else{
+    panel(0,37.8,23.54,42,.72,2.7,frame)
+    for(let j=-3;j<=3;j++)panel(j*5.4,38.2,23.54,4.8,.61,1.8,0x657781)
+   }
    panel(0,38,20,25,1,2,accent)
-   panel(0,39,21.5,7,1,1.4,0xfff8c0)
+   panel(0,39,22,28,7,.82,frame)
+   material=5;panel(0,39,21.4,7,1,.64,0xffe4a1);material=0
+   for(let j of [-1,1]){
+    panel(13*j,38.8,20,1,3,3.2,frame)
+    panel(j*30,38,11,.57,1.3,22,0x3f4543)
+    for(let a=0;a<3;a++)panel(j*30,38.6,4+a*7,1.2,.62,.58,accent)
+    panel(j*24,34,13.5,15,1.4,8,0x17232c)
+    for(let a=0;a<3;a++)panel(j*24,33.2,11+a*2.4,13,.41,1.8,a===2?0xcba974:0x788d93)
+   }
    panel(0,36,H-2,75,4,1.6,accent)
   }
   cube(x,y,H,80,80,2,frame);cube(x,y,H+1.5,77,77,1,0x778085)
-  cube(x,y,H-1.3,14,2,1,0xffedad)
+  for(let j=-2;j<=2;j++){
+   cube(x+j*14,y,H-2,1.04,71,2.4,frame)
+   cube(x,y+j*14,H-1.76,71,1.2,1.52,frame)
+  }
+  for(let side of [-1,1]){
+   material=5;cube(x+side*14,y,H-3.25,1.21,18,.42,0xffe3ae);material=0
+   tube([x+31*side,y+31,.2],[x+31*side,y+31,H],1.61,1.61,frame,2)
+   for(let j=0;j<4;j++)cube(x+25*side,y+23,1+j*1.89,14.6,15.2,.24,0x292c29)
+  }
   for(let side of [-1,1]){
    cube(x+25*side,y+24,4,14,15,8,0x524739)
    cube(x+25*side,y+24,8,15,16,.7,accent)
@@ -9619,7 +9798,7 @@ function engine18(){
    cube(x+18,y+17,H+4,16,12,6,0x54616c)
    cube(x-19,y-12,H+11,1,1,22,frame);cube(x-13,y-12,H+18,12,.7,6,accent)
   }
-  if(k===0||k===6){
+  if((k===0||k===6)&&style===0){
    let steel=k===0?0xf3ab46:0xa39bc0
    for(let d of [-3,3])cube(x-24+d,y+22,H+21,2,5,41,steel)
    for(let i=0;i<5;i++)cube(x-24,y+22,H+6+i*8,8,3,1,steel)
@@ -9627,8 +9806,13 @@ function engine18(){
    cube(x-27,y+22,H+37,12,10,9,frame)
    cube(x+16,y+22,H+34,.7,.7,14,frame)
    cube(x+16,y+22,H+27,3,3,4,steel)
-  }else if(k===1||k===5||k===7||k===9){
-   for(let j=0;j<6;j++){let w=84-j*9;cube(x,y,H+j*2+2,w,w,2.4,base)}
+  }else if(k===0||k===6){for(let i of [-1,1]){tube([x+22*i,y-24,H],[x+22*i,y-24,H+8],5,5,frame,2,12);tube([x+22*i,y-24,H+8],[x+22*i,y-24,H+11],5,2,0x667485,2,12)}}else if(k===1||k===5||k===7||k===9){
+   for(let j of [-1,1]){
+    quad([x-43,y+j*43,H+2],[x+43,y+j*43,H+2],[x+43,y,H+19],[x-43,y,H+19],[0,j*.4,1],base,7)
+    for(let r=-42;r<=42;r+=4)tube([x+r,y+j*43,H+2],[x+r,y,H+19],.51,.51,frame,2,5)
+    for(let r=0;r<9;r++)cube(x+j*39,y,H+2+r*2,2,82-r*9,2.2,wall)
+   }
+   tube([x-45,y,H+19],[x+45,y,H+19],1,1,accent,2)
    for(let a of [-1,1])for(let b of [-1,1]){
     cube(x+40*a,y+40*b,H+5,4,4,7,accent)
     cube(x+38*a,y+38*b,H-5,4,4,7,0xff6e36)
@@ -9648,88 +9832,258 @@ function engine18(){
   }
  }
  function enemy(m,accent){
-  let a=m.dir,s=m.k===3?1.52:1,run=m.wind?0:sin(t*10+m.ox)*1.85,col=m.hit>0?0xffeee0:[0x994b36,0x534450,0x495961,accent][m.k],dark=0x22303b
-  function body(x,y,z,w,l,h,c){cube(m.x+s*(x*cos(a)-y*sin(a)),m.y+s*(x*sin(a)+y*cos(a)),z*s,w*s,l*s,h*s,c,a)}
-  body(1,1,.21,10,10,.15,0x413b36)
-  for(let side of [-1,1]){
-   body(run*side,side*1.6,3.6,2.8,2.6,7,dark)
-   body(run*side+.5,side*1.6,1,4,3,2,0x151c2b)
-   body(1,side*3.8,10.5,4,2.5,4.5,col)
-   body(3,side*3.5,9,5,2,2,dark)
-   if(m.k===3)body(-1,side*4,13,4,3,2,0xf5ad48)
-  }
-  body(0,0,9,4.8,6,6,col);body(2,0,10,2,5,5,dark);body(0,0,14.2,4.3,4.7,4.8,dark)
-  body(0,0,16,5,5.6,2,col);body(2.25,0,14.5,.6,4,1.1,m.wind?0xfff269:0xff5b37)
-  body(5,2,10,9,1.6,1.7,0x151922);body(6,2,9.5,2,2,1,col)
- }
- function weapon(o){
-  let g=o.gun,a=o.aim,l=o.load?1-o.load/guns18[g].reload:0,h=sin(l*PI),k=o.kick
-  let sway=sin(o.bob)*o.walk*(1-a),dash=o.sprint+(o.dash?1:0)
-  let rot=-.76*h-.17*dash-.09*sway-o.sway,tilt=.13*k-.33*h-.24*dash
-  tr={x:2.78*(1-a)+.18*sway+.38*h-o.sway*2,y:6.35-k*.6,z:-2.88+1.44*a-.16*abs(sway)+1.18*h-2.2*sin(o.swap/.38*PI)-.58*dash,ca:cos(rot),sa:sin(rot),cb:cos(tilt),sb:sin(tilt)}
-  let steel=0x354452,black=0x18212b,edge=0x647888,wood=[0xb48248,0x99512c,0x569a92][g],hand=0x55483e
-  cube(0,2,0,1.33,5,1.24,steel);cube(0,2,.61,1.14,5,.17,black)
-  cube(0,0,-.06,1.4,1.1,1.1,black);cube(0,-.6,0,1.04,.16,.7,steel)
-  cube(0,-.71,0,.74,.1,.27,wood)
-  for(let n=0;n<12;n++)cube(0,n*.41,.75,1.24,.18,.13,edge)
-  for(let side of [-1,1]){
-   cube(side*.68,2,.22,.12,3,.39,wood)
-   for(let j=0;j<6;j++)cube(side*.76,.85+j*.33,.25,.1,.16,.26,black)
-  }
-  cube(0,7,0,.57,g===2?10:8,.58,black)
-  cube(0,6,0,1.13,3.5,.96,g===1?wood:steel)
-  for(let j=0;j<7;j++)cube(0,4.6+j*.44,.46,1.22,.2,.22,black)
-  cube(0,10,0,.76,1.2,.77,steel);cube(0,9,.63,.14,.35,.81,black)
-  cube(0,9,1.11,.16,.36,.18,0xffb75b)
-  if(g===1)cube(0,8,-.46,.57,5,.56,steel)
-  if(g===0){let sight=.86
-  for(let side of [-1,1])cube(side*sight,1,1.47,.17,g===2?2.7:.59,1.58,black)
-  cube(0,1,2.25,sight*2+.15,g===2?2.7:.59,.17,steel)
-  cube(0,1,2.37,.61,.55,.11,wood)
-   cube(-.99,1,1.1,.21,.64,.35,edge)
-  }else if(g===1){
-   for(let side of [-1,1]){
-    cube(.49*side,8,-.02,.78,5,.78,steel)
-    cube(.5*side,1,1.04,.18,.38,.78,black)
-    cube(.5*side,1,1.44,.19,.41,.12,0x96ffc5)
+  let a=m.dir,B=m.k===3,s=B?1.52:1,close=dist16(m,p)<195,res=close?9:5
+  let skin=m.hit>0?0xffbaa1:[0x884734,0x56506b,0x435452,0x303944][m.k],bone=B?0xddab58:0xac9784,plate=B?accent:0x343943,eye=m.wind?0xffe680:B?0x81efff:0xff5329
+  let cycle=(m.stride||0)*.23,walk=m.moving?1:0,run=sin(cycle)*walk,wind=m.wind?sin(m.wind*3.6):0
+  let bounce=.29*abs(run)+.125*sin(t*3+m.ox),lean=m.hit>0?-1.6:wind*1.2
+  let place=(x,y,z)=>[m.x+s*(x*cos(a)-y*sin(a)),m.y+s*(x*sin(a)+y*cos(a)),z*s]
+  function limb(A,C,r,R,col,mat=4){tube(place(...A),place(...C),r*s,R*s,col,mat,res)}
+  function ball(x,y,z,r,l,h,col,mat=4){oval(...place(x,y,z),r*s,l*s,h*s,col,mat,res)}
+  ball(.9,.5,.12,5.5,3.5,.09,0x272526)
+  let breed=B?op15.index:m.k
+  let z=10.6+bounce,head=1.03+lean
+  limb([-.32,0,6.6],[lean,0,z+1.35],1.64,2.68,skin)
+  ball(lean,0,z+.25,2.32,2.88,2.55,skin)
+  ball(head,0,z+3.32,1.75,1.57,1.99,plate,2)
+  ball(head+1.1,0,z+2.67,1.07,1.31,.96,0x201e24)
+  if(close||B){
+   if(breed===1||breed===8){
+    for(let j of [-1,1]){
+     let P=[-1.4,2.38*j,z+1.25],Q=[-3.6,6*j,z+4.8+wind],R=[-4.8,8*j,z-1.65],S=[-3,4*j,z-2.72]
+     limb(P,Q,.58,.2,plate,2);limb(Q,R,.26,.073,bone,2)
+     quad(place(...P),place(...Q),place(...R),place(...S),[cos(a),sin(a),.24],skin,4)
+     for(let k=0;k<3;k++)limb(Q,[-4.8,(5+k)*j,z-1.65-k*.57],.18,.035,plate,2)
+    }
    }
-   for(let j=0;j<4;j++){cube(-.86,1+j*.62,.05,.32,.44,1,0xb3452d);cube(-.86,1+j*.62,.54,.35,.47,.2,0xffc159)}
+   if(B&&[0,3,5,7].includes(breed)){
+    for(let j of [-1,1]){
+     for(let k=0;k<3;k++)limb([lean,3.5*j,z+1.1-k*.32],[-1.9,(5.6+k)*j,z+.75-k],.59,.12,bone,2)
+     limb([head+1.18,j*1.16,z+4.1],[head+.52,j*.93,z+5.6],.52,.18,plate,2)
+    }
+    limb([head+1.6,0,z+4.2],[head+1.8,0,z+6.22],.62,.02,bone,2)
+   }
+   if(breed===2||breed===6||breed===9){
+    for(let j of [-1,1])for(let i=0;i<4;i++){
+     let v=[lean-i*.3,j*(2.75+.24*i),z+1.65-i*.75]
+     limb(v,[-3,j*(3.4+i*.41),z+4.71-i*.69],.82,.09,plate,2)
+     ball(...v,.87,1.12,.88,bone,2)
+    }
+   }
+   limb([head+1.74,0,z+4.36],[head+2.25,0,z+2.83],.43,.18,bone,2)
+   for(let j=0;j<3;j++)ball(lean+1.68,0,z-j*.98,1.03,2.39-j*.32,.61,plate,2)
+   for(let j=0;j<4;j++)limb([lean-1,0,z+1-j],[lean-3-j*.38,0,z+4-j],.66,.02,bone,2)
+  }
+  for(let side of [-1,1]){
+   let dx=run*side*2.7,up=max(0,side*cos(cycle))*walk*1.22
+   let knee=[1.31+dx*.38,side*1.58,4.31+up],foot=[dx-.45,side*1.85,.96+up]
+   limb([0,side*1.07,7.66],knee,1.32,.96,skin)
+   limb(knee,foot,1.01,.51,plate,2)
+   ball(...knee,1.06,1.04,1.17,plate,2)
+   ball(dx+.31,side*1.85,.69+up,1.73,.88,.64,0x1c2329)
+   let shoulder=[lean,side*2.92,z+1],elbow=[-1.2-dx*.38,side*3.9,z-2.16+wind],hand=[1.5-dx*.72+wind*2,side*(3.33+wind),z-4.27+wind*3.22]
+   limb(shoulder,elbow,1.25,.72,skin)
+   limb(elbow,hand,.99,.6,plate,2)
+   ball(...shoulder,1.71,1.49,1.47,plate,2)
+   ball(...hand,.76,.65,.83,skin)
+   for(let j=0;j<(B?3:1);j++)limb([lean-.4,side*(2.78+j*.48),z+1],[lean-2.4,side*(4+j),z+3.88-j*.55],.67,.03,bone,2)
+   let horn=[head-.48,side*1.51,z+4.19]
+   limb([head,side*.85,z+3.65],horn,.69,.49,bone,2)
+   limb(horn,[head-(B?2.26:1.26),side*(m.k===1?3.38:2.3),z+(B?7.5:5.93)],.51,.016,bone,2)
+   limb([head+1.61,side*.25,z+3.51],[head+1.4,side*1.34,z+3.95],.19,.103,eye,5)
+   if(close||B){
+    limb([head+1.76,side*.06,z+4.02],[head+1,side*1.71,z+4.62],.31,.14,bone,2)
+    for(let j=0;j<3;j++){
+     limb([hand[0]+.26,hand[1]+j*.35*side,hand[2]],[hand[0]+1.27,hand[1]+j*.43*side,hand[2]-1.28],.22,.02,bone,2)
+     limb([head+1.88,side*(.23+j*.31),z+2.93],[head+2.12,side*(.23+j*.31),z+2.27-j*.12],.125,.024,bone,2)
+    }
+   }
+   if(m.k===1||B)limb([lean-1,side*2,z+1],[lean-4,side*5.3,z+5.3],.82,.03,plate,2)
+  }
+  ball(lean+2.55,0,z+.28,.33,.63,.91,eye,5)
+  if(m.k===2)ball(lean,0,z+4.99,2.12,1.96,.84,plate,2)
+ }
+
+function weapon(o,preview=false){
+  let g=preview?o.spec:guns18[o.gun],id=g.id,[scope,muzzle,grip,mag]=g.mods
+  let a=o.aim,k=o.kick,sw=sin(PI*o.swap/.38),l=o.load?1-o.load/g.reload:0
+  let step=(x,y)=>{let n=clamp((l-x)/(y-x),0,1);return n*n*(3-2*n)}
+  let lower=step(0,.18)-step(.78,1),pull=step(.16,.37)-step(.46,.68),bolt=step(.69,.8)-step(.81,.9)
+  let run=o.sprint+(o.dash?.75:0),walk=o.walk*(1-a),rest=preview?0:sin(t*1.8)*.033*(1-a)
+  let sway=sin(o.bob)*walk,rot=-.88*lower-.41*run-.07*sway-o.sway-.7*sw,tilt=.126*k-.16*lower-.34*run-.44*sw
+  let pistol=id===4||id===10,heavy=id===5,shot=g.pellets>1,short=id===3||id===11
+  let opticZ=scope===0?1.08:scope===1?1.45:1.69
+  let block=0x20272c,dark=0x10151a,steel=0x495461,trim=0x84939d,body=g.color,glove=0x6d5944
+  let end=g.length+(muzzle===3?1.65:0),fore=pistol?3.4:short?5.7:heavy?8.6:id===8?9:7.55
+  tr=preview?{x:0,y:0,z:0,ca:1,sa:0,cb:1,sb:0}:{x:2.81*(1-a)+.19*sway-.61*lower-o.sway*2,y:5.48-k*.64+(pistol?1.2:0)+.28*lower,z:-2.52*(1-a)-opticZ*a+rest+.55*lower-.57*run-.085*abs(sway)-2.4*sw,ca:cos(rot),sa:sin(rot),cb:cos(tilt),sb:sin(tilt)}
+  material=2
+  function casing(x,y,z,w,d,h,c,r=.11){
+   let X=w/2,Z=h/2,A=y-d/2,B=y+d/2
+   let rim=[[-X+r,-Z],[X-r,-Z],[X,-Z+r],[X,Z-r],[X-r,Z],[-X+r,Z],[-X,Z-r],[-X,-Z+r]]
+   for(let j=0;j<8;j++){
+    let [a,b]=rim[j],[u,v]=rim[(j+1)%8],p=[x+a,A,z+b],q=[x+u,A,z+v],s=[x+a,B,z+b],t=[x+u,B,z+v]
+    quad(p,q,t,s,[v-b,0,a-u],c,2)
+    for(let sign of [-1,1])for(let pt of sign<0?[[x,A,z],p,q]:[[x,B,z],s,t])emit(pt,[0,sign,0],c,2)
+   }
+  }
+  const barrel=(y,d,r,c,x=0,z=0)=>tube([x,y,z],[x,y+d,z],r,r,c,2,18)
+  if(!pistol){
+   casing(0,-1.9,-.15,.85,3.4,.93,block)
+   let back=short?-3.5:id===8?-5.9:-5.08
+   if(short){
+    tube([0,-1,-.84],[0,back,-1.24],.13,.15,steel)
+    casing(0,-2.4,-.06,.94,1.94,.53,body)
+   }else{
+    casing(0,back+1.56,-.14,1.15,3.06,1.08,body,.19)
+    for(let d of [-1,1]){
+     tube([.4*d,back,-1.25],[.4*d,-2.28,-.41],.21,.19,body)
+     cube(.59*d,back+1.56,-.24,.06,1.82,.28,block)
+    }
+    for(let j=0;j<4;j++)cube(0,back+.48+j*.35,.41,.83,.12,.07,steel)
+   }
+   casing(0,back,-.46,1.24,.38,2.17,dark)
+   for(let j=0;j<8;j++)cube(0,back-.22,-1.27+j*.22,1.01,.09,.083,steel)
+  }
+  let moving=k*(pistol?.65:.12)
+  casing(0,1.97-moving,.01,pistol?.98:1.39,pistol?4.5:5.25,pistol?.96:1.27,block,.18)
+  casing(0,1.64,-.48,pistol?.92:1.28,4.4,.8,body,.19)
+  casing(0,-.58-moving,.05,1.03,.31,.92,steel,.14)
+  barrel(-.81-moving,.12,.29,dark,0,.1)
+  barrel(-.83-moving,.04,.13,trim,0,.1)
+  cube(0,-.87-moving,.1,.19,.02,.045,dark)
+  tube([0,.35,-.59],[0,-.43,-3],.55,.63,dark,4,10, true,1.25)
+  for(let i=0;i<5;i++)cube(0,.9+i*.25,-1.46,.31,.26,.12,block)
+  cube(0,2,-1.14,.33,.18,.74,steel)
+  tube([0,1.02,-.64],[0,1.2,-1.29],.09,.055,trim)
+  for(let s of [-1,1]){
+   let x=s*(pistol?.50:.703)
+   cube(x,1.15,.15,.055,2.72,.39,steel)
+   for(let j=0;j<7;j++)cube(x+s*.047,.04+j*.157,.15,.042,.072,.36,dark)
+   for(let j of [.1,1.62,3.7])tube([x,j,-.24],[x+.08*s,j,-.24],.087,.087,trim,2,8)
+   cube(x,2.81,.12,.085,1.8,.36,dark)
+   cube(x+s*.04,3.1-k*.74-bolt*1.24,.12,.075,.95,.31,trim)
+  }
+  tube([-.67,2.52-bolt*1.46-k*.43,.12],[-1.11,2.52-bolt*1.46-k*.43,.12],.09,.14,steel)
+  if(!pistol){
+   let holder=fore-4.2
+   casing(0,4.2+holder/2,0,1.23,holder,1.15,body,.23)
+   for(let i=0;i<holder/.32;i++)for(let side of [-1,1]){
+    cube(side*.622,4.35+i*.32,.08,.025,.19,.32,dark)
+    cube(side*.54,4.35+i*.32,-.42,.12,.13,.07,block)
+   }
+  }
+  for(let j=0;j<(pistol?10:fore*3.6);j++)casing(0,j*.265,.658,.83,.16,.126,j%5?steel:block,.045)
+  barrel(fore-.4,end-fore+.45,shot?.36:.235,block)
+  barrel(fore-.04,.39,.38,steel)
+  if(shot)barrel(fore-.4,end-fore+.15,.27,steel,0,-.57)
+  if(muzzle===2){
+   barrel(end-.34,2.61,.47,block)
+   for(let j=0;j<9;j++)barrel(end+j*.238,.058,.49,steel)
   }else{
-   for(let j=0;j<16;j++){
-    let ang=j*PI/8
-    cube(1.14*cos(ang),1.63,1.74+1.14*sin(ang),.49,3.51,.49,black)
-    cube(1.14*cos(ang),-.18,1.74+1.14*sin(ang),.35,.23,.35,wood)
-   }
-   cube(0,1.6,3.26,.82,.82,.64,steel);cube(1.5,1.6,1.7,.68,.9,.74,steel)
+   barrel(end-.4,.79,.315,steel)
+   if(muzzle===1)for(let i=0;i<4;i++)barrel(end-.3+i*.26,.165,.47,block)
   }
-  let change=sin(PI*clamp((l-.12)/.61,0,1))
-  cube(0,3,-1.58-3.2*change,1,1.43,2.5,black);cube(0,3,-2.49-3.2*change,1.08,1.47,.32,wood)
-  let x=-1.06-.14*change,y=5.5-2.5*h-1.3*k*(g===1?1:0),z=-.66-2.49*change
-  cube(x-.48,y-3,z-.96,1.72,6,1.7,0x47504a,.21)
-  cube(x,y-.8,z-.2,1.61,1.46,1.68,black);cube(x,y,z,1.4,1.75,1.47,hand)
-  for(let j=0;j<4;j++)cube(x+.22,y-.42+j*.43,z+.69,1.14,.38,.54,j===0?wood:0x766351)
-  cube(1.12,-.4,-1.6,1.6,3,1.9,hand)
-  cube(.89,2.1-1.45*k-2*max(0,sin((l-.7)*10)),.1,.72,.33,.21,edge)
-  if(o.flash>.01){for(let j=0;j<4;j++)cube(0,12,0,.6+j*.24,4-j,.6+j*.25,j%2?0xffaf40:0xfff2a4,t+j,1.8)}
-  tr=null
+  if(heavy||id===8)for(let side of [-1,1])tube([side*.4,fore,-.13],[side*.64,fore+2.5,-.65],.14,.1,steel)
+  if(!scope){
+   for(let side of [-1,1])cube(side*.4,.65,.86,.16,.52,.51,block)
+   cube(0,fore-.32,.79,.13,.28,.49,steel)
+   cube(0,fore-.32,1.03,.14,.28,.09,0xffa844)
+  }else{
+   let R=scope===1?.72:scope===2?.93:1.08,Y=scope===1?1.41:.6,D=[0,.49,2.9,4.45][scope]
+   casing(0,1.85,.78,1.29,2.29,.23,block,.055)
+   function ring(y,r,thick,width,c){
+    tube([0,y,opticZ],[0,y+width,opticZ],r,r,c,2,32,false)
+    tube([0,y+width,opticZ],[0,y,opticZ],r-thick,r-thick,dark,2,32,false)
+    for(let a of [y,y+width])tube([0,a,opticZ],[0,a+.019,opticZ],r,r-thick,c,2,32,false)
+   }
+   ring(Y,R,.126,D,block)
+   ring(Y-.061,R+.035,.127,.09,steel)
+   ring(Y-.083,R-.053,.07,.017,body)
+   for(let side of [-1,1]){
+    cube(side*.57,1.6,.91,.23,1.58,.25,steel)
+    tube([.67*side,1.64,.94],[.82*side,1.64,.94],.13,.13,trim)
+   }
+   if(scope>1){
+    if(preview||a<.76)tube([0,Y+.038,opticZ],[0,Y+.058,opticZ],R-.124,R-.124,0x24314e,8,32)
+    for(let j=0;j<7;j++)ring(Y+.13*j,R+.055,.09,.068,j===0?steel:block)
+    ring(Y+D-.43,R+.05,.09,.44,steel)
+    tube([0,2.35,opticZ+R-.12],[0,2.35,opticZ+R+.45],.38,.38,steel,2,18)
+    tube([-.6,2.35,opticZ],[-1.32,2.35,opticZ],.39,.39,block,2,16)
+    for(let j=0;j<6;j++)tube([-1-j*.059,2.35,opticZ],[-1.03-j*.059,2.35,opticZ],.411,.411,steel,2,16)
+   }
+  }
+  let magY=pistol?-.17:id===11?2.34:3.08,L=(pistol?2.57:heavy?3.4:id===8||id===2?1.7:2.95)*[1,1.29,.9,.79][mag],mz=-.68-3.42*pull,mx=-1.5*pull
+  let mw=heavy?2.24:1.07
+  casing(mx,magY,mz-L/2,mw,heavy?2.11:1.49,L,heavy?body:block,.12)
+  for(let s of [-1,1])for(let j=-1;j<2;j++)cube(mx+s*mw*.5,magY+j*.38,mz-L/2,.07,.14,L*.77,steel)
+  casing(mx,magY,mz-L,mw+.1,1.61,.29,mag===2?body:dark,.06)
+  if(id===11)casing(mx+1.21,magY,mz-L*.42,1.07,1.4,L,body)
+  if(grip===1)tube([0,fore-1,-.42],[0,fore-1,-2.29],.34,.39,block)
+  if(grip===2)tube([0,fore-.62,-.43],[0,fore-2,-1.28],.34,.3,steel)
+  if(grip===3)for(let j=0;j<7;j++)casing(0,fore-2+j*.23,0,1.31,.16,1.24,dark,.2)
+  if(!preview){
+   let reach=step(0,.16)-step(.62,.78),handle=step(.64,.74)-step(.83,.95)
+   let x=-1.04+mx-.51*handle,y=(pistol?2.38:fore-1.32)*(1-reach)+magY*reach-1.6*handle-(shot?k*.83:0),z=-.6-1.5*reach-3.42*pull+.46*handle-(grip===1?.66:0)
+   let wrist=[x-1.36,y-1.61,z-.75],sleeve=[x-5.5,y-5.8,z-2.62]
+   tube(sleeve,wrist,1.37,.79,0x454941,4,16)
+   for(let j=0;j<6;j++){
+    let point=r=>wrist.map((v,i)=>v+(sleeve[i]-v)*r)
+    tube(point(.1+j*.116),point(.16+j*.116),.94+j*.079,.87+j*.08,0x353b37,4,16)
+   }
+   tube(wrist,[x-.88,y-1.07,z-.45],.87,.74,dark,4,16)
+   oval(x-.44,y-.37,z-.29,.79,1.23,.84,glove,4)
+   oval(x-.94,y-.42,z+.08,.29,.84,.59,0x30302e,4)
+   oval(x-.65,y-.78,z+.35,.55,.56,.45,glove,4)
+   for(let j=0;j<4;j++)tube([x-1.08+.17*j,y-1.13,z+.49],[x-.76+.17*j,y-.91,z+.72],.046,.053,0x3b3026,4,6)
+   for(let j=0;j<4;j++){
+    let b=y+.85-j*.427,q=z-.29-j*.081
+    let P=[x-.44,b,q],Q=[x+.33,b+.1,q-.36],S=[x+1.18-j*.07,b,q-.47],T=[x+1.59-j*.07,b-.12,q+.11]
+    tube(P,Q,.272,.236,glove,4);tube(Q,S,.237,.21,glove,4);tube(S,T,.208,.178,dark,4)
+    oval(...Q,.245,.238,.24,glove,4,7);oval(...T,.18,.18,.18,block,4,7)
+    oval(x-.98,b,q+.58,.21,.18,.26,0x393939,4,7)
+   }
+   let thumb=[x+.06,y-.33,z+1.06-.5*reach]
+   tube([x-.75,y-.79,z+.33],thumb,.38,.30,glove,4,12)
+   oval(...thumb,.31,.31,.31,glove,4)
+   tube(thumb,[x+.42,y-.02,z+1.22-.56*reach],.307,.271,0x42372c,4,12)
+   tube([x+.42,y-.02,z+1.22-.56*reach],[x+1,y+.39,z+1.33-.56*reach],.273,.234,glove,4,12)
+   oval(x+1,y+.39,z+1.33-.56*reach,.245,.253,.25,0x363537,4)
+   oval(.64,-.16,-1.73,.82,1.05,.98,glove,4)
+   tube([1.3,-1.07,-2.18],[3.26,-3,-3.71],.87,1.1,0x3c4642,4)
+   for(let i=0;i<3;i++)tube([.67,.19,-1.51-i*.38],[-.48,.42,-1.56-i*.38],.25,.22,glove,4)
+   tube([.81,.35,-1.22],[.24,1.4-.18*k,-1.1],.23,.176,block,4)
+  }
+  material=0;tr=null
  }
- function draw(o){
+ function preview(can,spec,yaw){
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  weapon({spec,aim:0,kick:0,swap:0,load:0,sprint:0,sway:0,bob:0,walk:0},true)
+  let at=spec.length*.35,dist=spec.length+13,angle=-.16
+  flush(at-cos(yaw)*dist,-sin(yaw)*dist,dist*.16-.46,yaw,angle,dist/(at+7.6),0)
+  let view=can.getContext('2d');view.clearRect(0,0,can.width,can.height)
+  let h=canvas.width*can.height/can.width
+  view.drawImage(canvas,0,(canvas.height-h)/2,canvas.width,h,0,0,can.width,can.height)
+ }
+
+function draw(o){
   let [ground,base,accent,sky,top]=palettes[o.index],ca=cos(o.dir),sa=sin(o.dir)
-  let eye=12+sin(o.bob*2)*o.walk*.32-(keys.ControlLeft?3:0),pitch=o.pitch+o.kick*.015,zoom=1.06+o.aim*(o.gun===2?1.38:.46)-o.sprint*.075
+  let eye=12+sin(o.bob*2)*o.walk*.32-(keys.ControlLeft?3:0),pitch=o.pitch+o.kick*.015,zoom=1.06+o.aim*(guns18[o.gun].zoom-1.06)-o.sprint*.075
   let v=256*zoom,cy=144+v*Math.tan(pitch)
   let css=n=>'#'+n.toString(16).padStart(6,'0')
   let gr=ui.createLinearGradient(0,cy-175,0,cy);gr.addColorStop(0,css(top));gr.addColorStop(1,css(sky));ui.fillStyle=gr;ui.fillRect(0,0,512,288)
-  let sunX=256+Math.tan(.55-o.dir)*v
-  if(cos(.55-o.dir)>0){ui.fillStyle='#fff0c9';ui.beginPath();ui.arc(sunX,cy-80,16,0,PI*2);ui.fill()}
+  cloud19(o,cy,v)
+let sunX=256+Math.tan(-.23-o.dir)*v
+  if(cos(-.23-o.dir)>0&&o.index!==8){let glow=ui.createRadialGradient(sunX,cy-80,9,sunX,cy-80,128);glow.addColorStop(0,'#fff9dce9');glow.addColorStop(1,'#fff4cf00');ui.fillStyle=glow;ui.fillRect(sunX-129,cy-210,258,258);ui.fillStyle='#fff0c9';ui.beginPath();ui.arc(sunX,cy-80,16,0,PI*2);ui.fill()}
   for(let j=0;j<2;j++){
    ui.fillStyle=j?'#33465d64':'#4a566639';ui.beginPath();ui.moveTo(0,cy+8)
-   for(let i=-1;i<35;i++){let angle=o.dir+Math.atan((i*16-256)/v);ui.lineTo(i*16,cy-(32+sin(angle*12+j)*16+sin(angle*49)*6-j*13))}
+   for(let i=-1;i<259;i++){let angle=o.dir+Math.atan((i*2-256)/v);ui.lineTo(i*2,cy-v/275*(32+sin(angle*12+j)*16+sin(angle*49)*6+sin(92*angle)*2+cos(173*angle)*1.9+sin(499*angle)*.9-j*13))}
    ui.lineTo(530,cy+8);ui.fill()
   }
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.uniform3f(U.mist,(sky>>16)/255,(sky>>8&255)/255,(sky&255)/255)
   let near=(x,y,r=460)=>{let dx=x-p.x,dy=y-p.y;return dx*dx+dy*dy<r*r&&dx*ca+dy*sa>abs(dy*ca-dx*sa)*.72-84}
-  cube(p.x,p.y,-1.1,1060,1060,2,base)
+  let view=[o.index,floor(p.x/25),floor(p.y/25),round(o.dir*9)].join(':')
+  if(lastView!==view){lastView=view;
+cube(p.x,p.y,-1.1,1060,1060,2,base)
   let j0=floor(p.y/25),i0=floor(p.x/25)
   if(o.index===0){
    let s=o.spawn
@@ -9766,14 +10120,19 @@ function engine18(){
     }else{
      let h=12+n%27
      if([1,7,9].includes(o.index)){
-      cube(x,y,h/2,5,5,h,0x5a4336)
-      cube(x,y,h,21,21,23,base,n);cube(x,y,h+14,14,14,13,accent,n)
+      tube([x,y,0],[x+1,y,h],3.4,1.8,0x594128,7,7)
+      for(let q=0;q<3;q++)tube([x,y,h-10+q*7],[x+sin(n+q)*4,y+cos(n+q)*4,h+11+q*6],13-q*2,.5,q===2&&o.index===7?accent:base,4,8)
      }else{cube(x,y,h/2,25,25,h,base);cube(x,y,h,21,21,4,ground,n)}
     }
    }
   }
   for(let h of o.houses)if(near(h.x,h.y))building(h,base,accent,o.index)
-  for(let e of o.exits)if(near(e.x,e.y)){
+  terrainCount=len/10
+  bind19(groundBuffer);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,len),gl.STATIC_DRAW);len=0
+  }else bind19(groundBuffer)
+  gl.uniform3f(U.camera,p.x,p.y,eye);gl.uniform4f(U.rot,ca,sa,cos(pitch),sin(pitch));gl.uniform1f(U.zoom,zoom);gl.uniform1f(U.world,1)
+  gl.drawArrays(gl.TRIANGLES,0,terrainCount);bind19(buf)
+for(let e of o.exits)if(near(e.x,e.y)){
    cube(e.x,e.y,.14,53,53,.26,0x378c79)
    for(let j of [-1,1]){cube(e.x+j*23,e.y,18,2,2,36,0x81ffe3);cube(e.x,e.y+j*23,18,2,2,36,0x81ffe3)}
   }
@@ -9787,20 +10146,20 @@ function engine18(){
    cube(q.x,q.y,5+sin(t*3+q.x),.22,.22,6,0xffeba2)
   }
   for(let b of o.streaks)cube(b.x,b.y,b.z,.8,.8,b.life*4,b.c,b.vx,1.4)
-  for(let m of o.mobs)if(m.hp>0&&near(m.x,m.y,451))enemy(m,accent)
+  for(let m of o.mobs)if(m.hp>0&&near(m.x,m.y,490))enemy(m,accent)
   for(let b of o.shots){
    cube(b.x,b.y,11,4,2,2,0xff5928,b.dir,1.6);cube(b.x,b.y,11,7,.8,.8,0xffea8e,b.dir)
   }
   flush(p.x,p.y,eye,o.dir,pitch,zoom,1)
-  gl.clear(gl.DEPTH_BUFFER_BIT);weapon(o);flush(0,0,0,0,0,1,0)
-  ui.drawImage(canvas,0,0,512,288)
+  if(o.aim<.78||guns18[o.gun].mods[0]<2){gl.clear(gl.DEPTH_BUFFER_BIT);weapon(o);flush(0,0,0,0,0,1,0)}
+  ui.save();ui.imageSmoothingEnabled=true;ui.drawImage(canvas,0,0,512,288);ui.restore()
   return (x,y,h)=>{
    let dx=x-p.x,dy=y-p.y,f=dx*ca+dy*sa,z=f*cos(pitch)+(h-eye)*sin(pitch)
    if(z<1)return null
    return [256+(dy*ca-dx*sa)*v/z,144-((h-eye)*cos(pitch)-f*sin(pitch))*v/z]
   }
  }
- return {draw}
+ return {draw,preview}
 }
 
 
@@ -9827,7 +10186,7 @@ function inventory18(o){
   txt('X  ·  Thả xuống đất',381,136,7.5,cream,'center')
  }else txt('Nhấn E để nhặt đồ',381,97,8,cream,'center')
  guns18.forEach((g,i)=>{
-  txt((i+1)+'  '+g.name,304,165+i*18,6.6,o.gun===i?aqua:cream)
+  txt((i+1)+'  '+g.name,304,165+i*18,g.name.length>23?5.75:6.6,o.gun===i?aqua:cream)
   txt(o.mag[i]+' / '+o.reserve[i],463,165+i*18,7,cream,'right')
  })
  txt('H   Thuốc × '+p.pots+'      /      '+p.hp+' HP',304,224,7.3,gold)
@@ -9866,13 +10225,14 @@ function hud18(){
   let k=.46-a.life;ui.save();ui.translate(402+k*360,189-360*k+1090*k*k);ui.rotate(a.v+k*23)
   ui.fillStyle='#ffca65';ui.fillRect(-4,-1.5,8,3);ui.fillStyle='#73402a';ui.fillRect(3,-1.5,2,3);ui.restore()
  }
- if(o.flash>.012){
-  let x=256+(1-o.aim)*42,y=144+(1-o.aim)*30,r=42*o.flash/.063
+ if(o.flash>.012&&g.sound===1){
+  let x=256+(1-o.aim)*46,y=144+(1-o.aim)*43,r=42*o.flash/.063
   let v=ui.createRadialGradient(x,y,0,x,y,r);v.addColorStop(0,'#ffe29acf');v.addColorStop(1,'#ff9d2a00')
   ui.fillStyle=v;ui.fillRect(x-r,y-r,r*2,r*2)
  }
  ui.restore()
- ui.save();ui.translate(256,144)
+ cross19(o,g)
+ui.save();ui.translate(256,144)
  if(o.hitmark)ui.rotate(.7854)
  ui.fillStyle=o.hitmark?(o.crit?gold:rose):cream
  for(let j=0;j<4;j++){ui.rotate(PI/2);if(o.aim<.65||o.hitmark)ui.fillRect(4+o.kick*5,-.55,5,1.1)}
@@ -9898,7 +10258,7 @@ function hud18(){
  txt('HP   '+p.hp,15,241,8,cream);txt('H   Thuốc × '+p.pots,118,241,7,aqua,'right')
  bar(15,249,103,4,p.hp/p.max,rose);bar(15,256,103,2.5,o.st/100,aqua)
  box(382,226,122,39,'#071521e6','#526471')
- txt(g.name,390,235,7,aqua)
+ txt(g.name,390,235,g.name.length>23?6.3:7,aqua)
  txt(String(o.mag[o.gun]).padStart(2,'0'),390,251,15,cream)
  txt('/  '+o.reserve[o.gun],417,253,8,cream);txt('R   NẠP',496,253,6.6,gold,'right')
  let hint=o.exit?(o.bag.length||o.kills?o.hold?'Đang rút   '+(3-o.hold).toFixed(1)+' s':'Đứng yên và giữ E 3 giây':'Hãy nhặt đồ trước khi rút'):o.load?'Đang nạp đạn':timer>0?notice:q?q.chest?'E   Mở rương':'E   '+label15(q.ids[0]):document.pointerLockElement!==screenEl?'Bấm chuột để bắn và điều khiển góc nhìn':''
@@ -9911,6 +10271,51 @@ function hud18(){
 
 ;
 const credits18="Icons made by the contributors listed below. Source https://github.com/game-icons/icons · https://game-icons.net · https://creativecommons.org/licenses/by/3.0/ · Adaptations: colors, backgrounds and marks.\nIcons provided under the Creative Commons 3.0 BY or CC0 if mentioned below.\n\nEach sub-folders in this archive correspond to a different contributor :\n\n- Lorc, http://lorcblog.blogspot.com\n- Delapouite, http://delapouite.com\n- John Colburn, http://ninmunanmu.com\n- Felbrigg, http://blackdogofdoom.blogspot.co.uk\n- John Redman, http://www.uniquedicetowers.com\n- Carl Olsen, https://twitter.com/unstoppableCarl\n- Sbed, http://opengameart.org/content/95-game-icons\n- PriorBlue\n- Willdabeast, http://wjbstories.blogspot.com\n- Viscious Speed, http://viscious-speed.deviantart.com - CC0\n- Lord Berandas, http://berandas.deviantart.com\n- Irongamer, http://ecesisllc.wix.com/home\n- HeavenlyDog, http://www.gnomosygoblins.blogspot.com\n- Lucas\n- Faithtoken, http://fungustoken.deviantart.com\n- Skoll\n- Andy Meneely, http://www.se.rit.edu/~andy/\n- Cathelineau\n- Kier Heyl\n- Aussiesim\n- Sparker, http://citizenparker.com\n- Zeromancer - CC0\n- Rihlsul\n- Quoting\n- Guard13007, https://guard13007.com\n- DarkZaitzev, http://darkzaitzev.deviantart.com\n- SpencerDub\n- GeneralAce135\n- Zajkonur\n- Catsu\n- Starseeker\n- Pepijn Poolman\n- Pierre Leducq\n- Caro Asercion\n- SeregaCthtuf\n\nPlease, include a mention \"Icons made by {author}\" in your derivative work.\n\nIf you use them in one of your project, don't hesitate to drop a message to delapouite@gmail.com or ping @GameIcons on twitter.\n\n";
+function cross19(o,g){
+ if(o.aim<.78||g.mods[0]<2)return
+ let r=116,ctx=ui
+ ctx.save();ctx.translate(256,144);ctx.globalAlpha=clamp((o.aim-.78)*7,0,1)
+ let glass=ctx.createRadialGradient(0,0,45,0,0,135)
+ glass.addColorStop(0,'#09283303');glass.addColorStop(.65,'#06282727');glass.addColorStop(.78,'#001a28aa');glass.addColorStop(.8,'#070c11');glass.addColorStop(.87,'#293542');glass.addColorStop(.89,'#080e14');glass.addColorStop(1,'#05090fef')
+ ctx.fillStyle=glass;ctx.fillRect(-256,-144,512,288)
+ ctx.fillStyle='#0a0d10'
+ for(let i=0;i<4;i++){
+  ctx.rotate(PI*.5)
+  ctx.fillRect(3,-.32,r-3,.64);ctx.fillRect(76,-1.55,40,3.1)
+  for(let j=1;j<8;j++)ctx.fillRect(j*10,-(j%2?2:4),.8,j%2?4:8)
+ }
+ ctx.fillStyle='#e64227';ctx.fillRect(-.78,-.78,1.56,1.56)
+ ctx.restore()
+}
+function cloud19(o,cy,v){
+ if(!o.clouds){
+  let layer=surface(1024,256),r=rng16(283+o.index)
+  let img=layer.createImageData(1024,256),pixels=img.data
+  let ns=Float32Array.from({length:65536},()=>r())
+  function val(x,y,w){
+   let i=floor(x),j=floor(y)%255,u=x-i,b=y-floor(y)
+   u*=u*(3-2*u);b*=b*(3-2*b)
+   let z=i%w+256*j,z2=(i+1)%w+256*j
+   return (ns[z]*(1-u)+ns[z2]*u)*(1-b)+(ns[z+256]*(1-u)+ns[z2+256]*u)*b
+  }
+  for(let j=0;j<256;j++)for(let i=0;i<1024;i++){
+   let a=0
+   for(let k=0;k<5;k++){
+    let w=16<<k
+    a+=val(i*w/1024,j*w/316,w)*(.56/(1<<k))
+   }
+   let z=4*(j*1024+i)
+   pixels[z]=251;pixels[z+1]=242;pixels[z+2]=224;pixels[z+3]=clamp((a-.44)*500,0,o.index===8?45:170)*min(1,j/45,(255-j)/42)
+  }
+  layer.putImageData(img,0,0);o.clouds=layer.canvas
+ }
+ let W=PI*2*v,X=-((o.dir*v-256)%W)
+ ui.save();ui.imageSmoothingEnabled=true;ui.globalAlpha=.81
+ for(let j=-2;j<2;j++)ui.drawImage(o.clouds,X+j*W,cy-v*.91,W,v*.91)
+ ui.restore()
+}
+
+;
 init(0);requestAnimationFrame(loop)
 </script></html>
 
